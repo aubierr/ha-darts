@@ -1,6 +1,6 @@
 [project]
 name = "ha-darts"
-version = "0.3.2"
+version = "0.3.3"
 description = "Home Assistant integration for live PDC darts scores"
 readme = "README.md"
 license = "MIT"

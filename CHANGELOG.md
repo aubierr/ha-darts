@@ -6,6 +6,8 @@ All notable changes are documented here. The project follows
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-19
+
 ### Changed
 - Live interval defaults to 5 s (was 10 s) and the minimum allowed interval
   is now 5 s (was 10 s): DartScores updates after almost every visit, so the

@@ -15,7 +15,7 @@ import type {
   VisitAttr,
 } from "./types";
 
-const CARD_VERSION = "0.3.2";
+const CARD_VERSION = "0.3.3";
 
 const DEFAULTS: Required<Omit<LovelaceCardConfig, "type" | "title">> = {
   live_entity: "sensor.pdc_darts_live_matches",

@@ -13,7 +13,7 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
-from custom_components.pdc_darts.config_flow import DONE_OPTION, SEARCH_OPTION
+from custom_components.pdc_darts.config_flow import DONE_OPTION, REMOVE_PREFIX, SEARCH_OPTION
 from custom_components.pdc_darts.const import DEFAULT_OPTIONS, DOMAIN
 
 from .conftest import LIVE_URL, PLAYERS_URL, load_text
@@ -183,6 +183,22 @@ async def test_options_photo_grid(
     assert "Michael van Gerwen" not in values
     result = await hass.config_entries.options.async_configure(flow_id, {"player": "Luke Littler"})
     assert result["description_placeholders"]["favorites"] == "Michael van Gerwen, Luke Littler"
+    # Chosen favourites come first, with their photo, and can be removed.
+    options = _selector(result, "player").config["options"]
+    assert options[2] == {
+        "value": f"{REMOVE_PREFIX}Michael van Gerwen",
+        "label": "★ Michael van Gerwen",
+        "description": "Choose to remove",
+        "image": "https://example.invalid/mvg.webp",
+    }
+    assert options[3]["value"] == f"{REMOVE_PREFIX}Luke Littler"
+    result = await hass.config_entries.options.async_configure(
+        flow_id, {"player": f"{REMOVE_PREFIX}Luke Littler"}
+    )
+    assert result["description_placeholders"]["favorites"] == "Michael van Gerwen"
+    values = [o["value"] for o in _selector(result, "player").config["options"]]
+    assert "Luke Littler" in values  # back among the players to add
+    result = await hass.config_entries.options.async_configure(flow_id, {"player": "Luke Littler"})
 
     result = await hass.config_entries.options.async_configure(flow_id, {"player": DONE_OPTION})
     await hass.async_block_till_done()
@@ -214,7 +230,7 @@ async def test_options_search(
     result = await hass.config_entries.options.async_configure(flow_id, {"player": "Peter Wright"})
     assert result["description_placeholders"]["query"] == "-"
     values = [o["value"] for o in _selector(result, "player").config["options"]]
-    assert values[2] == "Luke Littler"
+    assert values[2:4] == [f"{REMOVE_PREFIX}Peter Wright", "Luke Littler"]
 
 
 async def test_player_directory_cached(

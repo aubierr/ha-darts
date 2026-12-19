@@ -62,6 +62,8 @@ _LOGGER = logging.getLogger(__name__)
 
 SEARCH_OPTION = "search-another"
 DONE_OPTION = "save-and-close"
+#: Prefix of the grid values that remove a favourite (never a player name).
+REMOVE_PREFIX = "remove:"
 
 
 class PictureSelectSelector(SelectSelector):
@@ -269,6 +271,17 @@ def _grid_option(player: PlayerProfile) -> dict[str, str]:
     return option
 
 
+def _favorite_option(
+    name: str, profiles: dict[str, PlayerProfile], remove_text: str
+) -> dict[str, str]:
+    """A tile for a chosen favourite: picking it removes the favourite."""
+    option = {"value": f"{REMOVE_PREFIX}{name}", "label": f"★ {name}", "description": remove_text}
+    profile = profiles.get(name.casefold())
+    if profile and profile.photo:
+        option["image"] = profile.photo
+    return option
+
+
 async def _async_directory(
     hass: HomeAssistant, provider: DartsDataProvider | None
 ) -> list[PlayerProfile]:
@@ -402,9 +415,17 @@ class PdcDartsOptionsFlow(OptionsFlowWithReload):
                 return await self.async_step_save()
             if choice == SEARCH_OPTION:
                 return await self.async_step_search()
-            self._options[CONF_FAVORITE_PLAYERS] = _clean_list(
-                [*self._options[CONF_FAVORITE_PLAYERS], choice]
-            )
+            if choice.startswith(REMOVE_PREFIX):
+                removed = choice.removeprefix(REMOVE_PREFIX).casefold()
+                self._options[CONF_FAVORITE_PLAYERS] = [
+                    name
+                    for name in self._options[CONF_FAVORITE_PLAYERS]
+                    if name.casefold() != removed
+                ]
+            else:
+                self._options[CONF_FAVORITE_PLAYERS] = _clean_list(
+                    [*self._options[CONF_FAVORITE_PLAYERS], choice]
+                )
 
         favorites: list[str] = self._options[CONF_FAVORITE_PLAYERS]
         players = await self._async_players()
@@ -412,9 +433,16 @@ class PdcDartsOptionsFlow(OptionsFlowWithReload):
         if not candidates and self._query:
             self._query = ""  # every match was picked: back to the best ranked
             candidates = _grid_candidates(players, favorites, "")
+        profiles = {p.name.casefold(): p for p in players}
+        remove_text = (
+            "Choisir pour retirer"
+            if self.hass.config.language.startswith("fr")
+            else "Choose to remove"
+        )
         options = [
             {"value": DONE_OPTION, "label": "Save and close"},
             {"value": SEARCH_OPTION, "label": "Search"},
+            *(_favorite_option(name, profiles, remove_text) for name in favorites),
             *(_grid_option(p) for p in candidates),
         ]
         return self.async_show_form(

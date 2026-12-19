@@ -65,11 +65,12 @@ Lors de l'ajout, l'intégration interroge le fournisseur, liste les compétition
 du jour et les joueurs de l'annuaire DartScores.co.uk, et vous laisse choisir
 quoi suivre. *Configurer* (options) ouvre ensuite un menu :
 
-- **Ajouter un joueur favori (photos) :** une grille de cartes joueur avec
-  photo, pays et classement PDC, les mieux classés d'abord, plus une case
-  *Rechercher un autre joueur* (nom ou pays). Choisissez un joueur et
-  validez : la grille revient pour le suivant, jusqu'à *Enregistrer et
-  fermer*. (Home Assistant n'affiche les images que pour un choix unique,
+- **Ajouter ou retirer des joueurs favoris (photos) :** une grille de cartes
+  joueur avec photo, pays et classement PDC, les mieux classés d'abord, plus
+  une case *Rechercher un autre joueur* (nom ou pays). Choisissez un joueur
+  et validez : la grille revient pour le suivant, jusqu'à *Enregistrer et
+  fermer*. Vos favoris (★) sont en tête de grille : choisissez-en un pour le
+  retirer. (Home Assistant n'affiche les images que pour un choix unique,
   d'où un joueur par validation.)
 - **Réglages :** toutes les options ci-dessous.
 

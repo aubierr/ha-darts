@@ -6,6 +6,9 @@ All notable changes are documented here. The project follows
 
 ## [Unreleased]
 
+### Added
+- Favourites are shown first in the photo grid (★); picking one removes it.
+
 ## [0.2.1] - 2026-12-19
 
 ### Changed

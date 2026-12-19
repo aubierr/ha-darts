@@ -78,10 +78,11 @@ During setup the integration contacts the provider, lists the competitions
 seen today and the players of the DartScores.co.uk directory, and lets you
 choose what to follow. *Configure* (options) then opens a menu:
 
-- **Add a favourite player (photos):** a grid of player cards with photo,
-  country and PDC rank, best-ranked first, plus a *Search another player* tile
-  (name or country). Pick a player and submit: the grid comes back for the
-  next one, until you choose *Save and close*. (Home Assistant shows pictures
+- **Add or remove favourite players (photos):** a grid of player cards with
+  photo, country and PDC rank, best-ranked first, plus a *Search another
+  player* tile (name or country). Pick a player and submit: the grid comes
+  back for the next one, until you choose *Save and close*. Your favourites
+  (★) come first in the grid: pick one to remove it. (Home Assistant shows pictures
   only for a single choice, hence one player per submit.)
 - **Settings:** every option below.
 

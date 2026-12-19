@@ -33,14 +33,14 @@
         "title": "PDC Darts Live options",
         "description": "Favourite players: {favorites}.\n\nAdd favourites from the photo grid, then save; or open the settings to change everything.",
         "menu_options": {
-          "add_favorite": "Add a favourite player (photos)",
+          "add_favorite": "Add or remove favourite players (photos)",
           "settings": "Settings",
           "save": "Save and close"
         }
       },
       "add_favorite": {
         "title": "Add a favourite player",
-        "description": "Favourites: {favorites}.\n\nPick a player, then submit: the grid comes back so you can add another. Choose *Save and close* when done. Search: {query}. Directory: {count} players (DartScores.co.uk, refreshed at most once a day).",
+        "description": "Favourites: {favorites}.\n\nPick a player and submit: the grid comes back so you can add another. Favourites (★) come first: pick one to remove it. Choose *Save and close* when done. Search: {query}. Directory: {count} players (DartScores.co.uk, refreshed at most once a day).",
         "data": {
           "player": "Player"
         }

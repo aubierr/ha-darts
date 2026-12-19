@@ -33,14 +33,14 @@
         "title": "Options PDC Darts Live",
         "description": "Joueurs favoris : {favorites}.\n\nAjoutez des favoris depuis la grille de photos puis enregistrez, ou ouvrez les réglages pour tout modifier.",
         "menu_options": {
-          "add_favorite": "Ajouter un joueur favori (photos)",
+          "add_favorite": "Ajouter ou retirer des joueurs favoris (photos)",
           "settings": "Réglages",
           "save": "Enregistrer et fermer"
         }
       },
       "add_favorite": {
         "title": "Ajouter un joueur favori",
-        "description": "Favoris : {favorites}.\n\nChoisissez un joueur puis validez : la grille revient pour en ajouter un autre. Choisissez *Enregistrer et fermer* pour terminer. Recherche : {query}. Annuaire : {count} joueurs (DartScores.co.uk, actualisé au plus une fois par jour).",
+        "description": "Favoris : {favorites}.\n\nChoisissez un joueur puis validez : la grille revient pour en ajouter un autre. Les favoris (★) sont en tête : choisissez-en un pour le retirer. Choisissez *Enregistrer et fermer* pour terminer. Recherche : {query}. Annuaire : {count} joueurs (DartScores.co.uk, actualisé au plus une fois par jour).",
         "data": {
           "player": "Joueur"
         }

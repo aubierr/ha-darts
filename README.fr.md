@@ -18,6 +18,12 @@ Lovelace dédiée et exemples AWTRIX NG.
   (Players Championship, European Tour, soirées de Premier League…).
 - Aucun abonnement, aucun compte, aucune clé d'API.
 
+<p align="center">
+  <img src="docs/images/card-mobile-fr.png" width="300" alt="pdc-darts-card en français, largeur smartphone">
+  <img src="docs/images/card-dark.png" width="400" alt="pdc-darts-card, thème sombre">
+</p>
+<p align="center"><sub>La carte <code>pdc-darts-card</code> fournie : version française sur smartphone et thème sombre (données d'exemple).</sub></p>
+
 > **Important - source des données.** Les données proviennent de deux
 > endpoints JSON *non documentés* de [DartScores.co.uk](https://dartscores.co.uk).
 > Ce n'est pas une API officielle : ils peuvent changer ou disparaître sans
@@ -143,6 +149,8 @@ Exemples : [examples/automations.yaml](examples/automations.yaml).
 type: custom:pdc-darts-card
 title: PDC Darts
 ```
+
+<img src="docs/images/card-light.png" width="300" align="right" alt="pdc-darts-card, thème clair">
 
 La carte dispose d'un éditeur graphique et respecte les thèmes clairs et
 sombres. Voir [examples/dashboard.yaml](examples/dashboard.yaml) et

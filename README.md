@@ -19,6 +19,12 @@ events for your automations, a dedicated Lovelace card and AWTRIX NG examples.
   (Players Championship, European Tour, Premier League nights…).
 - No subscription, no account, no API key.
 
+<p align="center">
+  <img src="docs/images/card-light.png" width="400" alt="pdc-darts-card, light theme: a sets match and a legs match live, today's schedule and results">
+  <img src="docs/images/card-dark.png" width="400" alt="pdc-darts-card, dark theme">
+</p>
+<p align="center"><sub>The bundled <code>pdc-darts-card</code> in light and dark themes (example data).</sub></p>
+
 > **Important - data source.** Data comes from two *undocumented* JSON
 > endpoints of [DartScores.co.uk](https://dartscores.co.uk). They are not an
 > official API, they can change or disappear without notice, and the site's
@@ -172,6 +178,8 @@ More in [examples/automations.yaml](examples/automations.yaml).
 type: custom:pdc-darts-card
 title: PDC Darts
 ```
+
+<img src="docs/images/card-mobile-fr.png" width="260" align="right" alt="pdc-darts-card on a phone, in French">
 
 The card has a visual editor. Options: `show_stats`, `show_set_board`,
 `show_last_visits`, `show_photos`, `show_schedule`, `show_results`,

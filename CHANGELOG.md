@@ -6,6 +6,8 @@ All notable changes are documented here. The project follows
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-19
+
 ### Changed
 - Faster live updates: the live interval defaults to 10 s (was 30 s), the
   imminent interval to 30 s (was 60 s) and the minimum allowed interval is

@@ -9,7 +9,7 @@ DOMAIN: Final = "pdc_darts"
 NAME: Final = "PDC Darts Live"
 MANUFACTURER: Final = "DartScores.co.uk"
 ATTRIBUTION: Final = "Data provided by DartScores.co.uk"
-VERSION: Final = "0.3.1"
+VERSION: Final = "0.3.2"
 PROJECT_URL: Final = "https://github.com/aubierr/ha-darts"
 
 # --- Options -----------------------------------------------------------------

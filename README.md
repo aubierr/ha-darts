@@ -75,13 +75,23 @@ automatically, nothing else to install.
 ## Configuration
 
 During setup the integration contacts the provider, lists the competitions
-and players seen today, and lets you choose what to follow. Everything can be
-changed later in *Configure* (options):
+seen today and the players of the DartScores.co.uk directory, and lets you
+choose what to follow. *Configure* (options) then opens a menu:
+
+- **Add a favourite player (photos):** a grid of player cards with photo,
+  country and PDC rank, best-ranked first, plus a *Search another player* tile
+  (name or country). Pick one, repeat, then *Save and close*.
+- **Settings:** every option below.
+
+The player list comes from the public `/players` page of DartScores.co.uk
+(read at most once a day, only while the options are open, and kept for
+offline use) completed with the players seen in matches. Any other name can be
+typed in *Settings → Favourite players*.
 
 | Option | Default | Description |
 |---|---|---|
 | Competitions | all | A value matches every competition whose name contains it (`Players Championship` matches `Players Championship 34`). Competitions not played today can be typed. |
-| Favourite players | none | Full names. Their matches come first and trigger `pdc_darts_favorite_won`. |
+| Favourite players | none | Full names, with the country in the list. Their matches come first and trigger `pdc_darts_favorite_won`. |
 | Only favourites | off | Ignore other matches when favourites are set. |
 | Live interval | 30 s | While a followed match is live. |
 | Imminent interval | 60 s | From 20 min before a scheduled match (and while it is late). |
@@ -221,7 +231,20 @@ match, sets, legs, 180 notification, final result. See
   match was reproduced from the observed structure.
 - **Schedule:** only today's schedule and results are available (UK day).
 - **Checkout %** comes from the live feed only; the detail feed does not have it.
-- **Photos:** URLs point to a third-party host; rights are unknown, hence off by default.
+- **Photos:** URLs point to a third-party host; rights are unknown, hence off by
+  default in the entities. The favourites grid of the options shows them in
+  your browser only (nothing is stored).
+- **Player directory:** DartScores has no player API; the directory is parsed
+  from its HTML `/players` page (180 ranked players, about 640 in all: the
+  site's A–Z index stops at P). If the page changes, the picker falls back to
+  the players seen in matches and free typing.
+- **Competition logos:** not available. The provider publishes none, and the
+  PDC logos are trademarks that the integration does not redistribute.
+  Competitions are a multiple choice, and Home Assistant shows no images in
+  multiple-choice lists.
+- **Photo grid:** it relies on the *box* display of the Home Assistant
+  frontend, which the backend does not officially offer for integrations.
+  A frontend without it shows a plain list.
 
 ## Troubleshooting
 

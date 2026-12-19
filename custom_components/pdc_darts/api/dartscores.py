@@ -5,6 +5,10 @@ Uses two public, *undocumented* JSON endpoints of DartScores.co.uk:
 * ``/api/live.php`` - live matches, today's results and today's schedule;
 * ``/api/match-visits.php?match=<id>`` - visit-by-visit detail of one match.
 
+There is no player API, so the player directory is read from the public
+``/players`` page (HTML, allowed by robots.txt). It is fetched at most once a
+day, only when the options are opened (see ``players.py``).
+
 The endpoints are not an official API: their format can change without notice.
 Parsing is therefore defensive - unknown or malformed values become ``None``.
 """
@@ -15,6 +19,7 @@ import asyncio
 from collections.abc import Mapping
 from datetime import UTC, date, datetime, time
 from email.utils import parsedate_to_datetime
+from html import unescape
 import logging
 import re
 from typing import Any, cast
@@ -40,6 +45,7 @@ from ..models import (
     MatchDetail,
     MatchStatus,
     Player,
+    PlayerProfile,
     SetScore,
     Side,
     SideStats,
@@ -53,6 +59,7 @@ _LOGGER = logging.getLogger(__name__)
 BASE_URL = "https://dartscores.co.uk"
 LIVE_PATH = "/api/live.php"
 DETAIL_PATH = "/api/match-visits.php"
+PLAYERS_PATH = "/players"
 USER_AGENT = f"HomeAssistant-PDCDartsLive/{VERSION} (+{PROJECT_URL})"
 
 _STATUS_MAP: dict[int, MatchStatus] = {
@@ -464,6 +471,55 @@ def parse_detail(payload: Any, match_id: str) -> MatchDetail:
 
 
 # --- Provider ------------------------------------------------------------------
+_CARD_RE = re.compile(
+    r'<a[^>]*class="[^"]*player-directory-card[^"]*"[^>]*href="/players/([a-z0-9-]+)"[^>]*>(.*?)</a>',
+    re.S,
+)
+_INDEX_RE = re.compile(
+    r'<a[^>]*href="/players/([a-z0-9-]+)"[^>]*>([^<]+)<small>([^<]*)</small></a>', re.S
+)
+_TAG_RE = re.compile(r"<[^>]+>")
+
+
+def _text(fragment: str | None) -> str | None:
+    if fragment is None:
+        return None
+    value = " ".join(unescape(_TAG_RE.sub(" ", fragment)).split())
+    return value or None
+
+
+def _first(pattern: str, text: str) -> str | None:
+    found = re.search(pattern, text, re.S)
+    return found.group(1) if found else None
+
+
+def parse_player_directory(page: str) -> list[PlayerProfile]:
+    """Parse the ``/players`` page into profiles, best-ranked first.
+
+    The page has featured cards (rank, country, photo) and a complete A-Z
+    index (name and country). Unknown markup yields an empty list.
+    """
+    profiles: dict[str, PlayerProfile] = {}
+    for slug, body in _CARD_RE.findall(page):
+        name = _text(_first(r"<h2[^>]*>(.*?)</h2>", body))
+        if not name:
+            continue
+        rank = as_int(_first(r"PDC\s*#\s*(\d+)", _text(body) or ""))
+        profiles[slug] = PlayerProfile(
+            name=name,
+            country=_text(_first(r"<p[^>]*>(.*?)</p>", body)),
+            photo=as_url(_first(r'<img[^>]*src="([^"]+)"', body)),
+            rank=rank,
+            slug=slug,
+        )
+    for slug, raw_name, raw_country in _INDEX_RE.findall(page):
+        name = _text(raw_name)
+        if not name or slug in profiles:
+            continue
+        profiles[slug] = PlayerProfile(name=name, country=_text(raw_country), slug=slug)
+    return sorted(profiles.values(), key=lambda p: (p.rank is None, p.rank or 0, p.name.casefold()))
+
+
 class DartScoresProvider(DartsDataProvider):
     """Client for the DartScores.co.uk JSON endpoints."""
 
@@ -483,15 +539,20 @@ class DartScoresProvider(DartsDataProvider):
         self._base_url = base_url.rstrip("/")
         self._timeout = aiohttp.ClientTimeout(total=timeout)
 
-    async def _request(self, path: str, params: Mapping[str, str] | None = None) -> Any:
-        """GET a JSON document and map every failure to a typed error."""
+    async def _request(
+        self, path: str, params: Mapping[str, str] | None = None, *, html: bool = False
+    ) -> Any:
+        """GET a JSON (or HTML) document and map every failure to a typed error."""
         url = f"{self._base_url}{path}"
         try:
             async with self._session.get(
                 url,
                 params=params,
                 timeout=self._timeout,
-                headers={"Accept": "application/json", "User-Agent": USER_AGENT},
+                headers={
+                    "Accept": "text/html" if html else "application/json",
+                    "User-Agent": USER_AGENT,
+                },
                 allow_redirects=False,
             ) as resp:
                 retry_after = parse_retry_after(resp.headers.get("Retry-After"))
@@ -519,6 +580,11 @@ class DartScoresProvider(DartsDataProvider):
                         http_status=resp.status,
                         retry_after=retry_after,
                     )
+                if html:
+                    try:
+                        return await resp.text()
+                    except UnicodeDecodeError as err:
+                        raise ApiResponseError(f"undecodable page {path}") from err
                 try:
                     return await resp.json(content_type=None)
                 except (ValueError, aiohttp.ContentTypeError) as err:
@@ -540,3 +606,11 @@ class DartScoresProvider(DartsDataProvider):
             raise ApiNotFoundError(f"invalid match id {match_id!r}")
         payload = await self._request(DETAIL_PATH, {"match": match_id})
         return parse_detail(payload, match_id)
+
+    async def async_get_players(self) -> list[PlayerProfile]:
+        """Return the player directory read from the public ``/players`` page."""
+        page = await self._request(PLAYERS_PATH, html=True)
+        players = parse_player_directory(page if isinstance(page, str) else "")
+        if not players:
+            raise ApiResponseError("no player found on the players page")
+        return players

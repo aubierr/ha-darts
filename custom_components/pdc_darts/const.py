@@ -82,6 +82,11 @@ REQUEST_TIMEOUT: Final = 15
 # --- Storage -----------------------------------------------------------------
 STORAGE_VERSION: Final = 1
 STORAGE_KEY: Final = f"{DOMAIN}.state"
+PLAYERS_STORAGE_KEY: Final = f"{DOMAIN}.players"
+#: The player directory (an HTML page) is fetched at most once a day.
+PLAYER_DIRECTORY_TTL: Final = timedelta(hours=24)
+#: Players shown at once in the favourites photo grid.
+PLAYER_GRID_SIZE: Final = 24
 STORE_SAVE_DELAY: Final = 10
 # Forget per-match event baselines after this long without seeing the match.
 BASELINE_RETENTION: Final = timedelta(days=3)

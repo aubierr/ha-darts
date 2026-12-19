@@ -59,6 +59,42 @@ class Player:
 
 
 @dataclass(frozen=True, slots=True)
+class PlayerProfile:
+    """A player from the provider's player directory."""
+
+    name: str
+    country: str | None = None
+    photo: str | None = None
+    rank: int | None = None
+    slug: str | None = None
+
+    def as_dict(self) -> dict[str, Any]:
+        """Serialise for storage."""
+        return {
+            "name": self.name,
+            "country": self.country,
+            "photo": self.photo,
+            "rank": self.rank,
+            "slug": self.slug,
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> PlayerProfile | None:
+        """Rebuild from storage; None when unusable."""
+        name = data.get("name")
+        if not isinstance(name, str) or not name.strip():
+            return None
+        rank = data.get("rank")
+        return cls(
+            name=name.strip(),
+            country=data.get("country") if isinstance(data.get("country"), str) else None,
+            photo=data.get("photo") if isinstance(data.get("photo"), str) else None,
+            rank=rank if isinstance(rank, int) and not isinstance(rank, bool) else None,
+            slug=data.get("slug") if isinstance(data.get("slug"), str) else None,
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class SetScore:
     """Legs won by each player in one set."""
 

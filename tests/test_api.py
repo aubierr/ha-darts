@@ -17,6 +17,7 @@ from custom_components.pdc_darts.api.dartscores import (
     as_float,
     as_int,
     parse_detail,
+    parse_player_directory,
     parse_retry_after,
     parse_snapshot,
     parse_start,
@@ -31,9 +32,9 @@ from custom_components.pdc_darts.exceptions import (
     ApiServerError,
     ApiTimeoutError,
 )
-from custom_components.pdc_darts.models import MatchFormat, MatchStatus
+from custom_components.pdc_darts.models import MatchFormat, MatchStatus, PlayerProfile
 
-from .conftest import DETAIL_URL, LIVE_URL, load_json
+from .conftest import DETAIL_URL, LIVE_URL, PLAYERS_URL, load_json, load_text
 
 LONDON = ZoneInfo("Europe/London")
 
@@ -256,3 +257,47 @@ async def test_invalid_json(hass: HomeAssistant, aioclient_mock: AiohttpClientMo
     provider = DartScoresProvider(async_get_clientsession(hass))
     with pytest.raises(ApiResponseError):
         await provider.async_get_snapshot()
+
+
+def test_parse_player_directory() -> None:
+    """Cards give rank, country and photo; the A-Z index adds the others."""
+    players = parse_player_directory(load_text("players.html"))
+    assert [p.name for p in players] == [
+        "Luke Littler",
+        "Michael van Gerwen",
+        "Peter Wright",
+        "Carl Sneyd",
+        "José Marques",
+    ]
+    littler = players[0]
+    assert littler == PlayerProfile(
+        name="Luke Littler",
+        country="England",
+        photo="https://example.invalid/littler.webp",
+        rank=1,
+        slug="luke-littler",
+    )
+    assert players[2].photo is None  # no photo: never invented
+    assert players[4].country is None  # empty country stays unknown
+    assert parse_player_directory("<html>changed layout</html>") == []
+
+
+def test_player_profile_round_trip() -> None:
+    """Profiles survive storage; unusable items are dropped."""
+    profile = PlayerProfile(name="Peter Wright", country="Scotland", rank=20)
+    assert PlayerProfile.from_dict(profile.as_dict()) == profile
+    assert PlayerProfile.from_dict({"name": " "}) is None
+    assert PlayerProfile.from_dict({"name": "X", "rank": True}) == PlayerProfile(name="X")
+
+
+async def test_get_players(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
+    """The directory is read as HTML; an empty page is an error."""
+    aioclient_mock.get(PLAYERS_URL, text=load_text("players.html"))
+    provider = DartScoresProvider(async_get_clientsession(hass))
+    assert len(await provider.async_get_players()) == 5
+    assert aioclient_mock.mock_calls[0][3]["Accept"] == "text/html"
+
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(PLAYERS_URL, text="<html></html>")
+    with pytest.raises(ApiResponseError):
+        await provider.async_get_players()

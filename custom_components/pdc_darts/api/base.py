@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from ..models import MatchDetail, Snapshot
+from ..models import MatchDetail, PlayerProfile, Snapshot
 
 
 class DartsDataProvider(ABC):
@@ -35,3 +35,11 @@ class DartsDataProvider(ABC):
 
         Raises a subclass of ``PdcDartsError`` on failure.
         """
+
+    async def async_get_players(self) -> list[PlayerProfile]:
+        """Return the provider's player directory (optional).
+
+        Providers without a directory return an empty list. Raises a subclass
+        of ``PdcDartsError`` on failure.
+        """
+        return []

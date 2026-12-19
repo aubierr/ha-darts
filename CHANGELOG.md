@@ -6,6 +6,16 @@ All notable changes are documented here. The project follows
 
 ## [Unreleased]
 
+### Added
+- Options menu with a photo grid to add favourite players (photo, country,
+  PDC rank) and a search by name or country.
+- Player directory read from the DartScores.co.uk `/players` page (at most
+  once a day, kept in storage, used offline); favourites list now offers
+  every directory player with their country.
+
+### Changed
+- The options form moved to *Settings* in the new options menu.
+
 ## [0.1.0] - 2026-12-19
 
 ### Added

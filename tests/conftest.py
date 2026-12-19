@@ -11,12 +11,23 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
-from custom_components.pdc_darts.api.dartscores import BASE_URL, DETAIL_PATH, LIVE_PATH
+from custom_components.pdc_darts.api.dartscores import (
+    BASE_URL,
+    DETAIL_PATH,
+    LIVE_PATH,
+    PLAYERS_PATH,
+)
 from custom_components.pdc_darts.const import DEFAULT_OPTIONS, DOMAIN, NAME
 
 FIXTURES = Path(__file__).parent / "fixtures"
 LIVE_URL = f"{BASE_URL}{LIVE_PATH}"
 DETAIL_URL = f"{BASE_URL}{DETAIL_PATH}"
+PLAYERS_URL = f"{BASE_URL}{PLAYERS_PATH}"
+
+
+def load_text(name: str) -> str:
+    """Load a text fixture."""
+    return (FIXTURES / name).read_text(encoding="utf-8")
 
 
 def load_json(name: str) -> Any:
@@ -62,4 +73,5 @@ def mock_api(
     """Mock both endpoints."""
     aioclient_mock.get(LIVE_URL, json=live_payload)
     aioclient_mock.get(DETAIL_URL, json=load_json("match_visits_sets.json"))
+    aioclient_mock.get(PLAYERS_URL, text=load_text("players.html"))
     return aioclient_mock

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import Any, cast
 
 try:  # Home Assistant 2026.10+ validates schemas with probatio.
     import probatio as vol
@@ -23,12 +23,15 @@ from homeassistant.helpers.selector import (
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
+    SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
+    TextSelector,
 )
 
 from .api import DartScoresProvider
+from .api.base import DartsDataProvider
 from .const import (
     CONF_COMPETITIONS,
     CONF_DETAILED_STATS,
@@ -48,11 +51,65 @@ from .const import (
     MAX_SCAN_INTERVAL,
     MIN_SCAN_INTERVAL,
     NAME,
+    PLAYER_GRID_SIZE,
 )
 from .exceptions import ApiConnectionError, ApiForbiddenError, ApiRateLimitError, PdcDartsError
-from .models import Snapshot
+from .models import PlayerProfile, Snapshot
+from .players import async_get_player_directory
 
 _LOGGER = logging.getLogger(__name__)
+
+
+SEARCH_OPTION = "search-another"
+
+
+class PictureSelectSelector(SelectSelector):
+    """Single-choice grid of pictures.
+
+    The frontend renders a select in ``box`` mode as a grid of cards that can
+    carry an image and a description, but the backend schema only accepts the
+    ``list`` and ``dropdown`` modes and plain ``value``/``label`` options. The
+    options are validated as plain options, then the extra keys are put back in
+    the serialised config. A frontend without box mode shows a plain list.
+    """
+
+    def __init__(self, options: list[dict[str, str]], translation_key: str) -> None:
+        """Build the grid from options carrying ``image``/``description``."""
+        super().__init__(
+            SelectSelectorConfig(
+                options=[SelectOptionDict(value=o["value"], label=o["label"]) for o in options],
+                mode=SelectSelectorMode.LIST,
+                translation_key=translation_key,
+            )
+        )
+        self.config = cast(
+            "SelectSelectorConfig",
+            {**self.config, "mode": "box", "options": options, "box_max_columns": 3},
+        )
+
+
+def _player_label(name: str, profiles: dict[str, PlayerProfile]) -> str:
+    profile = profiles.get(name.casefold())
+    if profile and profile.country:
+        return f"{name} ({profile.country})"
+    return name
+
+
+def _player_select(names: list[str], profiles: dict[str, PlayerProfile]) -> SelectSelector:
+    unique = {name.casefold(): name for name in names}
+    options = [
+        SelectOptionDict(value=name, label=_player_label(name, profiles))
+        for name in sorted(unique.values(), key=str.casefold)
+    ]
+    return SelectSelector(
+        SelectSelectorConfig(
+            options=options,
+            multiple=True,
+            custom_value=True,
+            sort=True,
+            mode=SelectSelectorMode.DROPDOWN,
+        )
+    )
 
 
 def _multi_select(options: list[str]) -> SelectSelector:
@@ -102,25 +159,35 @@ def _clean_list(value: Any) -> list[str]:
 
 
 def _filters_schema(
-    defaults: dict[str, Any], competitions: list[str], players: list[str]
+    defaults: dict[str, Any],
+    competitions: list[str],
+    players: list[str],
+    directory: list[PlayerProfile] | None = None,
 ) -> dict[vol.Marker, Any]:
+    profiles = {p.name.casefold(): p for p in directory or []}
     return {
         vol.Optional(CONF_COMPETITIONS, default=defaults[CONF_COMPETITIONS]): _multi_select(
             [*competitions, *defaults[CONF_COMPETITIONS]]
         ),
-        vol.Optional(CONF_FAVORITE_PLAYERS, default=defaults[CONF_FAVORITE_PLAYERS]): _multi_select(
-            [*players, *defaults[CONF_FAVORITE_PLAYERS]]
+        vol.Optional(
+            CONF_FAVORITE_PLAYERS, default=defaults[CONF_FAVORITE_PLAYERS]
+        ): _player_select(
+            [*(p.name for p in directory or []), *players, *defaults[CONF_FAVORITE_PLAYERS]],
+            profiles,
         ),
         vol.Optional(CONF_ONLY_FAVORITES, default=defaults[CONF_ONLY_FAVORITES]): BooleanSelector(),
     }
 
 
 def _options_schema(
-    defaults: dict[str, Any], competitions: list[str], players: list[str]
+    defaults: dict[str, Any],
+    competitions: list[str],
+    players: list[str],
+    directory: list[PlayerProfile] | None = None,
 ) -> vol.Schema:
     return vol.Schema(
         {
-            **_filters_schema(defaults, competitions, players),
+            **_filters_schema(defaults, competitions, players, directory),
             vol.Required(
                 CONF_SCAN_INTERVAL_LIVE, default=defaults[CONF_SCAN_INTERVAL_LIVE]
             ): _seconds(),
@@ -170,6 +237,44 @@ def _detected(snapshot: Snapshot | None) -> tuple[list[str], list[str]]:
     return competitions, players
 
 
+def _grid_candidates(
+    players: list[PlayerProfile], favorites: list[str], query: str
+) -> list[PlayerProfile]:
+    """Players for the photo grid: search matches, else the best ranked."""
+    taken = {name.casefold() for name in favorites}
+    needle = query.strip().casefold()
+    found = [
+        p
+        for p in players
+        if p.name.casefold() not in taken
+        and (
+            not needle
+            or needle in p.name.casefold()
+            or (p.country is not None and needle in p.country.casefold())
+        )
+    ]
+    if not needle:
+        found.sort(key=lambda p: p.photo is None)  # stable: keeps the ranking order
+    return found[:PLAYER_GRID_SIZE]
+
+
+def _grid_option(player: PlayerProfile) -> dict[str, str]:
+    option = {"value": player.name, "label": player.name}
+    details = [d for d in (player.country, f"PDC #{player.rank}" if player.rank else None) if d]
+    if details:
+        option["description"] = " · ".join(details)
+    if player.photo:
+        option["image"] = player.photo
+    return option
+
+
+async def _async_directory(
+    hass: HomeAssistant, provider: DartsDataProvider | None
+) -> list[PlayerProfile]:
+    provider = provider or DartScoresProvider(async_get_clientsession(hass))
+    return await async_get_player_directory(hass, provider)
+
+
 async def _async_probe(hass: HomeAssistant) -> tuple[Snapshot | None, str | None]:
     """Check the provider answers. Returns (snapshot, error_key)."""
     provider = DartScoresProvider(async_get_clientsession(hass))
@@ -195,6 +300,7 @@ class PdcDartsConfigFlow(ConfigFlow, domain=DOMAIN):
     def __init__(self) -> None:
         """Initialise the flow."""
         self._snapshot: Snapshot | None = None
+        self._directory: list[PlayerProfile] | None = None
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Check the provider and choose what to follow."""
@@ -211,10 +317,14 @@ class PdcDartsConfigFlow(ConfigFlow, domain=DOMAIN):
                 return self.async_show_form(
                     step_id="user", data_schema=vol.Schema({}), errors={"base": error}
                 )
+        if self._directory is None:
+            self._directory = await _async_directory(self.hass, None)
         competitions, players = _detected(self._snapshot)
         return self.async_show_form(
             step_id="user",
-            data_schema=vol.Schema(_filters_schema(dict(DEFAULT_OPTIONS), competitions, players)),
+            data_schema=vol.Schema(
+                _filters_schema(dict(DEFAULT_OPTIONS), competitions, players, self._directory)
+            ),
             description_placeholders={
                 "competitions": ", ".join(competitions) or "-",
                 "live": str(len(self._snapshot.live)) if self._snapshot else "0",
@@ -229,20 +339,108 @@ class PdcDartsConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class PdcDartsOptionsFlow(OptionsFlowWithReload):
-    """Change what is followed and how often it is refreshed."""
+    """Change what is followed and how often it is refreshed.
+
+    A menu leads to a photo grid to add favourites one by one, and to the
+    settings form. Changes are kept in the flow until they are saved.
+    """
+
+    def __init__(self) -> None:
+        """Initialise the flow."""
+        self._options: dict[str, Any] = {}
+        self._directory: list[PlayerProfile] | None = None
+        self._query = ""
+
+    @property
+    def _coordinator(self) -> Any:
+        return getattr(self.config_entry, "runtime_data", None)
+
+    def _known(self) -> tuple[list[str], list[str]]:
+        coordinator = self._coordinator
+        if coordinator is None:
+            return [], []
+        return list(coordinator.known_competitions), list(coordinator.known_players)
+
+    async def _async_players(self) -> list[PlayerProfile]:
+        """Directory players, completed with players seen in matches."""
+        if self._directory is None:
+            coordinator = self._coordinator
+            provider = coordinator.provider if coordinator is not None else None
+            directory = await _async_directory(self.hass, provider)
+            names = {p.name.casefold() for p in directory}
+            seen = [
+                PlayerProfile(name=name)
+                for name in sorted(self._known()[1], key=str.casefold)
+                if name.casefold() not in names
+            ]
+            self._directory = [*directory, *seen]
+        return self._directory
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Manage the options."""
-        if user_input is not None:
-            return self.async_create_entry(data=_normalise(user_input))
-
-        defaults = {**DEFAULT_OPTIONS, **self.config_entry.options}
-        competitions: list[str] = []
-        players: list[str] = []
-        coordinator = getattr(self.config_entry, "runtime_data", None)
-        if coordinator is not None:
-            competitions = list(coordinator.known_competitions)
-            players = list(coordinator.known_players)
-        return self.async_show_form(
-            step_id="init", data_schema=_options_schema(defaults, competitions, players)
+        """Show the menu."""
+        if not self._options:
+            self._options = {**DEFAULT_OPTIONS, **self.config_entry.options}
+        favorites = self._options[CONF_FAVORITE_PLAYERS]
+        return self.async_show_menu(
+            step_id="init",
+            menu_options=["add_favorite", "settings", "save"],
+            description_placeholders={"favorites": ", ".join(favorites) or "-"},
         )
+
+    async def async_step_add_favorite(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Pick a favourite in a grid of photos."""
+        favorites: list[str] = self._options[CONF_FAVORITE_PLAYERS]
+        if user_input is not None:
+            choice = user_input.get("player", "")
+            if choice == SEARCH_OPTION:
+                return await self.async_step_search()
+            self._options[CONF_FAVORITE_PLAYERS] = _clean_list([*favorites, choice])
+            self._query = ""
+            return await self.async_step_init()
+
+        players = await self._async_players()
+        options = [_grid_option(p) for p in _grid_candidates(players, favorites, self._query)]
+        options.append({"value": SEARCH_OPTION, "label": "Search"})
+        return self.async_show_form(
+            step_id="add_favorite",
+            data_schema=vol.Schema(
+                {vol.Required("player"): PictureSelectSelector(options, "player_grid")}
+            ),
+            description_placeholders={"query": self._query or "-", "count": str(len(players))},
+        )
+
+    async def async_step_search(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Search the directory by name or country."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            query = str(user_input.get("query", "")).strip()
+            favorites = self._options[CONF_FAVORITE_PLAYERS]
+            if _grid_candidates(await self._async_players(), favorites, query):
+                self._query = query
+                return await self.async_step_add_favorite()
+            errors["query"] = "no_match"
+        return self.async_show_form(
+            step_id="search",
+            data_schema=vol.Schema({vol.Required("query"): TextSelector()}),
+            errors=errors,
+        )
+
+    async def async_step_settings(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Edit every option, then save."""
+        if user_input is not None:
+            return self.async_create_entry(data=_normalise({**self._options, **user_input}))
+        competitions, players = self._known()
+        return self.async_show_form(
+            step_id="settings",
+            data_schema=_options_schema(
+                self._options, competitions, players, await self._async_players()
+            ),
+        )
+
+    async def async_step_save(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Save the favourites added from the grid."""
+        return self.async_create_entry(data=_normalise(self._options))

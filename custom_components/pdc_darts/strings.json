@@ -11,7 +11,7 @@
         },
         "data_description": {
           "competitions": "Leave empty to follow every competition. A value matches any competition whose name contains it (e.g. \"Players Championship\" matches \"Players Championship 34\"). You can type competitions that are not on today.",
-          "favorite_players": "Full player names as shown by the provider. Favourite matches are shown first and trigger the favourite win event.",
+          "favorite_players": "Full player names as shown by the provider. The list comes from the DartScores.co.uk player directory and today's matches; you can also type a name. Favourite matches are shown first and trigger the favourite win event.",
           "only_favorites": "When enabled and favourites are set, other matches are ignored."
         }
       }
@@ -31,6 +31,29 @@
     "step": {
       "init": {
         "title": "PDC Darts Live options",
+        "description": "Favourite players: {favorites}.\n\nAdd favourites from the photo grid, then save; or open the settings to change everything.",
+        "menu_options": {
+          "add_favorite": "Add a favourite player (photos)",
+          "settings": "Settings",
+          "save": "Save and close"
+        }
+      },
+      "add_favorite": {
+        "title": "Add a favourite player",
+        "description": "Pick a player. Search: {query}. Directory: {count} players (DartScores.co.uk, refreshed at most once a day).",
+        "data": {
+          "player": "Player"
+        }
+      },
+      "search": {
+        "title": "Search a player",
+        "description": "Part of a name or a country (e.g. \"wright\", \"Netherlands\").",
+        "data": {
+          "query": "Name or country"
+        }
+      },
+      "settings": {
+        "title": "PDC Darts Live settings",
         "data": {
           "competitions": "Competitions to follow",
           "favorite_players": "Favourite players",
@@ -47,7 +70,7 @@
         },
         "data_description": {
           "competitions": "Leave empty to follow every competition. A value matches any competition whose name contains it (e.g. \"Players Championship\" matches \"Players Championship 34\"). You can type competitions that are not on today.",
-          "favorite_players": "Full player names as shown by the provider. Favourite matches are shown first and trigger the favourite win event.",
+          "favorite_players": "Full player names as shown by the provider. The list comes from the DartScores.co.uk player directory and today's matches; you can also type a name. Favourite matches are shown first and trigger the favourite win event.",
           "only_favorites": "When enabled and favourites are set, other matches are ignored.",
           "scan_interval_live": "Seconds. Default 30. Keep it reasonable: the provider is a free service.",
           "scan_interval_imminent": "Seconds. Default 60. Used from 20 minutes before a scheduled match.",
@@ -58,6 +81,9 @@
           "show_photos": "Photos are hosted by a third party; check the rights before displaying them publicly."
         }
       }
+    },
+    "error": {
+      "no_match": "No player found. Players missing from the directory can be typed by hand in Settings → Favourite players."
     }
   },
   "entity": {
@@ -122,6 +148,13 @@
   "exceptions": {
     "update_failed": {
       "message": "Could not update PDC darts data ({status}): {error}"
+    }
+  },
+  "selector": {
+    "player_grid": {
+      "options": {
+        "search-another": "🔍 Search another player…"
+      }
     }
   }
 }

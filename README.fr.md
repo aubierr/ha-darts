@@ -62,13 +62,24 @@ automatiquement : rien d'autre à installer.
 ## Configuration
 
 Lors de l'ajout, l'intégration interroge le fournisseur, liste les compétitions
-et joueurs du jour et vous laisse choisir quoi suivre. Tout est modifiable
-ensuite via *Configurer* (options) :
+du jour et les joueurs de l'annuaire DartScores.co.uk, et vous laisse choisir
+quoi suivre. *Configurer* (options) ouvre ensuite un menu :
+
+- **Ajouter un joueur favori (photos) :** une grille de cartes joueur avec
+  photo, pays et classement PDC, les mieux classés d'abord, plus une case
+  *Rechercher un autre joueur* (nom ou pays). Choisissez, recommencez, puis
+  *Enregistrer et fermer*.
+- **Réglages :** toutes les options ci-dessous.
+
+La liste des joueurs vient de la page publique `/players` de DartScores.co.uk
+(lue au plus une fois par jour, seulement quand les options sont ouvertes, et
+conservée hors ligne), complétée par les joueurs vus dans les matchs. Tout
+autre nom peut être saisi dans *Réglages → Joueurs favoris*.
 
 | Option | Défaut | Description |
 |---|---|---|
 | Compétitions suivies | toutes | Une valeur correspond à toute compétition dont le nom la contient (`Players Championship` couvre `Players Championship 34`). On peut saisir des compétitions qui ne se jouent pas aujourd'hui. |
-| Joueurs favoris | aucun | Noms complets. Leurs matchs passent en premier et déclenchent `pdc_darts_favorite_won`. |
+| Joueurs favoris | aucun | Noms complets, avec le pays dans la liste. Leurs matchs passent en premier et déclenchent `pdc_darts_favorite_won`. |
 | Uniquement les favoris | non | Ignore les autres matchs si des favoris sont définis. |
 | Intervalle en direct | 30 s | Pendant un match suivi en cours. |
 | Intervalle match imminent | 60 s | Dès 20 min avant un match programmé (et tant qu'il est en retard). |
@@ -188,7 +199,20 @@ cours, sets, legs, notification de 180, résultat final. Voir
   partir de la structure observée.
 - **Programme :** uniquement celui du jour (journée britannique).
 - **% de checkout :** disponible dans le flux en direct uniquement.
-- **Photos :** hébergées par un tiers, droits inconnus, désactivées par défaut.
+- **Photos :** hébergées par un tiers, droits inconnus, désactivées par défaut
+  dans les entités. La grille des favoris des options les affiche seulement
+  dans votre navigateur (rien n'est enregistré).
+- **Annuaire des joueurs :** DartScores n'a pas d'API de joueurs ; l'annuaire
+  est lu dans sa page HTML `/players` (180 joueurs classés, environ 640 au
+  total : l'index A–Z du site s'arrête à P). Si la page change, le choix se
+  rabat sur les joueurs vus dans les matchs et la saisie libre.
+- **Logos des compétitions :** indisponibles. Le fournisseur n'en publie aucun
+  et les logos PDC sont des marques que l'intégration ne redistribue pas. Les
+  compétitions sont un choix multiple, et Home Assistant n'affiche pas
+  d'images dans ces listes.
+- **Grille de photos :** elle s'appuie sur l'affichage *box* du frontend de
+  Home Assistant, que le backend ne propose pas officiellement aux
+  intégrations. Un frontend qui ne l'a pas affiche une simple liste.
 
 ## Dépannage
 

@@ -11,7 +11,7 @@
         },
         "data_description": {
           "competitions": "Laisser vide pour suivre toutes les compétitions. Une valeur correspond à toute compétition dont le nom la contient (ex. « Players Championship » correspond à « Players Championship 34 »). Vous pouvez saisir des compétitions qui ne se jouent pas aujourd'hui.",
-          "favorite_players": "Noms complets des joueurs tels qu'affichés par le fournisseur. Leurs matchs sont affichés en premier et déclenchent l'événement de victoire d'un favori.",
+          "favorite_players": "Noms complets tels qu'affichés par le fournisseur. La liste vient de l'annuaire des joueurs de DartScores.co.uk et des matchs du jour ; vous pouvez aussi saisir un nom. Les matchs des favoris sont affichés en premier et déclenchent l'événement de victoire d'un favori.",
           "only_favorites": "Si activé et que des favoris sont définis, les autres matchs sont ignorés."
         }
       }
@@ -31,6 +31,29 @@
     "step": {
       "init": {
         "title": "Options PDC Darts Live",
+        "description": "Joueurs favoris : {favorites}.\n\nAjoutez des favoris depuis la grille de photos puis enregistrez, ou ouvrez les réglages pour tout modifier.",
+        "menu_options": {
+          "add_favorite": "Ajouter un joueur favori (photos)",
+          "settings": "Réglages",
+          "save": "Enregistrer et fermer"
+        }
+      },
+      "add_favorite": {
+        "title": "Ajouter un joueur favori",
+        "description": "Choisissez un joueur. Recherche : {query}. Annuaire : {count} joueurs (DartScores.co.uk, actualisé au plus une fois par jour).",
+        "data": {
+          "player": "Joueur"
+        }
+      },
+      "search": {
+        "title": "Rechercher un joueur",
+        "description": "Une partie du nom ou un pays (ex. « wright », « Netherlands »).",
+        "data": {
+          "query": "Nom ou pays"
+        }
+      },
+      "settings": {
+        "title": "Réglages PDC Darts Live",
         "data": {
           "competitions": "Compétitions suivies",
           "favorite_players": "Joueurs favoris",
@@ -47,7 +70,7 @@
         },
         "data_description": {
           "competitions": "Laisser vide pour suivre toutes les compétitions. Une valeur correspond à toute compétition dont le nom la contient (ex. « Players Championship » correspond à « Players Championship 34 »). Vous pouvez saisir des compétitions qui ne se jouent pas aujourd'hui.",
-          "favorite_players": "Noms complets des joueurs tels qu'affichés par le fournisseur. Leurs matchs sont affichés en premier et déclenchent l'événement de victoire d'un favori.",
+          "favorite_players": "Noms complets tels qu'affichés par le fournisseur. La liste vient de l'annuaire des joueurs de DartScores.co.uk et des matchs du jour ; vous pouvez aussi saisir un nom. Les matchs des favoris sont affichés en premier et déclenchent l'événement de victoire d'un favori.",
           "only_favorites": "Si activé et que des favoris sont définis, les autres matchs sont ignorés.",
           "scan_interval_live": "Secondes. 30 par défaut. Restez raisonnable : le fournisseur est un service gratuit.",
           "scan_interval_imminent": "Secondes. 60 par défaut. Utilisée à partir de 20 minutes avant un match programmé.",
@@ -58,6 +81,9 @@
           "show_photos": "Les photos sont hébergées par un tiers ; vérifiez les droits avant de les afficher publiquement."
         }
       }
+    },
+    "error": {
+      "no_match": "Aucun joueur trouvé. Un joueur absent de l'annuaire peut être saisi à la main dans Réglages → Joueurs favoris."
     }
   },
   "entity": {
@@ -122,6 +148,13 @@
   "exceptions": {
     "update_failed": {
       "message": "Impossible de mettre à jour les données PDC ({status}) : {error}"
+    }
+  },
+  "selector": {
+    "player_grid": {
+      "options": {
+        "search-another": "🔍 Rechercher un autre joueur…"
+      }
     }
   }
 }

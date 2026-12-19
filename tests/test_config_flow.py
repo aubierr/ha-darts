@@ -13,7 +13,7 @@ import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
-from custom_components.pdc_darts.config_flow import SEARCH_OPTION
+from custom_components.pdc_darts.config_flow import DONE_OPTION, SEARCH_OPTION
 from custom_components.pdc_darts.const import DEFAULT_OPTIONS, DOMAIN
 
 from .conftest import LIVE_URL, PLAYERS_URL, load_text
@@ -148,7 +148,7 @@ async def test_options_flow_reloads(
 async def test_options_photo_grid(
     hass: HomeAssistant, mock_entry: MockConfigEntry, mock_api: AiohttpClientMocker
 ) -> None:
-    """Favourites are picked one by one in a photo grid, then saved."""
+    """Several favourites are picked in a row in the photo grid, then saved."""
     result = await _open_options(hass, mock_entry)
     flow_id = result["flow_id"]
     result = await hass.config_entries.options.async_configure(
@@ -159,34 +159,32 @@ async def test_options_photo_grid(
     assert grid.config["mode"] == "box"
     assert grid.serialize()["selector"]["select"]["mode"] == "box"
     options = grid.config["options"]
-    # Players with a photo first, best ranked first; the search tile last.
-    assert [o["value"] for o in options[:3]] == [
+    # Save and search tiles first, then players with a photo, best ranked first.
+    assert [o["value"] for o in options[:5]] == [
+        DONE_OPTION,
+        SEARCH_OPTION,
         "Luke Littler",
         "Michael van Gerwen",
         "Peter Wright",
     ]
-    assert options[0]["image"] == "https://example.invalid/littler.webp"
-    assert options[0]["description"] == "England · PDC #1"
-    assert "image" not in options[2]
-    assert options[-1]["value"] == SEARCH_OPTION
+    assert options[2]["image"] == "https://example.invalid/littler.webp"
+    assert options[2]["description"] == "England · PDC #1"
+    assert "image" not in options[4]
     # Players seen in today's matches complete the directory.
     assert "Jose Marques" in {o["value"] for o in options}
 
+    # The grid comes back after each pick, without the players already chosen.
     result = await hass.config_entries.options.async_configure(
         flow_id, {"player": "Michael van Gerwen"}
     )
-    assert result["type"] is FlowResultType.MENU
+    assert result["step_id"] == "add_favorite"
     assert result["description_placeholders"]["favorites"] == "Michael van Gerwen"
-
-    # A second pick no longer offers the favourite already chosen.
-    result = await hass.config_entries.options.async_configure(
-        flow_id, {"next_step_id": "add_favorite"}
-    )
     values = {o["value"] for o in _selector(result, "player").config["options"]}
     assert "Michael van Gerwen" not in values
     result = await hass.config_entries.options.async_configure(flow_id, {"player": "Luke Littler"})
+    assert result["description_placeholders"]["favorites"] == "Michael van Gerwen, Luke Littler"
 
-    result = await hass.config_entries.options.async_configure(flow_id, {"next_step_id": "save"})
+    result = await hass.config_entries.options.async_configure(flow_id, {"player": DONE_OPTION})
     await hass.async_block_till_done()
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert mock_entry.options["favorite_players"] == ["Michael van Gerwen", "Luke Littler"]
@@ -210,7 +208,13 @@ async def test_options_search(
     assert result["step_id"] == "add_favorite"
     assert result["description_placeholders"]["query"] == "scotland"
     values = [o["value"] for o in _selector(result, "player").config["options"]]
-    assert values == ["Peter Wright", SEARCH_OPTION]
+    assert values == [DONE_OPTION, SEARCH_OPTION, "Peter Wright"]
+
+    # Once every match is picked, the grid goes back to the best ranked.
+    result = await hass.config_entries.options.async_configure(flow_id, {"player": "Peter Wright"})
+    assert result["description_placeholders"]["query"] == "-"
+    values = [o["value"] for o in _selector(result, "player").config["options"]]
+    assert values[2] == "Luke Littler"
 
 
 async def test_player_directory_cached(
@@ -268,5 +272,5 @@ async def test_player_directory_restored(
         result["flow_id"], {"next_step_id": "add_favorite"}
     )
     values = [o["value"] for o in _selector(result, "player").config["options"]]
-    assert values[0] == "Stored Player"
+    assert values[2] == "Stored Player"
     assert not any(str(call[1]) == PLAYERS_URL for call in mock_api.mock_calls)

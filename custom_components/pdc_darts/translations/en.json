@@ -40,7 +40,7 @@
       },
       "add_favorite": {
         "title": "Add a favourite player",
-        "description": "Pick a player. Search: {query}. Directory: {count} players (DartScores.co.uk, refreshed at most once a day).",
+        "description": "Favourites: {favorites}.\n\nPick a player, then submit: the grid comes back so you can add another. Choose *Save and close* when done. Search: {query}. Directory: {count} players (DartScores.co.uk, refreshed at most once a day).",
         "data": {
           "player": "Player"
         }
@@ -153,6 +153,7 @@
   "selector": {
     "player_grid": {
       "options": {
+        "save-and-close": "✅ Save and close",
         "search-another": "🔍 Search another player…"
       }
     }

@@ -80,7 +80,9 @@ choose what to follow. *Configure* (options) then opens a menu:
 
 - **Add a favourite player (photos):** a grid of player cards with photo,
   country and PDC rank, best-ranked first, plus a *Search another player* tile
-  (name or country). Pick one, repeat, then *Save and close*.
+  (name or country). Pick a player and submit: the grid comes back for the
+  next one, until you choose *Save and close*. (Home Assistant shows pictures
+  only for a single choice, hence one player per submit.)
 - **Settings:** every option below.
 
 The player list comes from the public `/players` page of DartScores.co.uk

@@ -67,8 +67,10 @@ quoi suivre. *Configurer* (options) ouvre ensuite un menu :
 
 - **Ajouter un joueur favori (photos) :** une grille de cartes joueur avec
   photo, pays et classement PDC, les mieux classés d'abord, plus une case
-  *Rechercher un autre joueur* (nom ou pays). Choisissez, recommencez, puis
-  *Enregistrer et fermer*.
+  *Rechercher un autre joueur* (nom ou pays). Choisissez un joueur et
+  validez : la grille revient pour le suivant, jusqu'à *Enregistrer et
+  fermer*. (Home Assistant n'affiche les images que pour un choix unique,
+  d'où un joueur par validation.)
 - **Réglages :** toutes les options ci-dessous.
 
 La liste des joueurs vient de la page publique `/players` de DartScores.co.uk

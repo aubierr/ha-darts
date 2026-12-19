@@ -61,6 +61,7 @@ _LOGGER = logging.getLogger(__name__)
 
 
 SEARCH_OPTION = "search-another"
+DONE_OPTION = "save-and-close"
 
 
 class PictureSelectSelector(SelectSelector):
@@ -390,25 +391,42 @@ class PdcDartsOptionsFlow(OptionsFlowWithReload):
     async def async_step_add_favorite(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Pick a favourite in a grid of photos."""
-        favorites: list[str] = self._options[CONF_FAVORITE_PLAYERS]
+        """Pick favourites in a grid of photos, one after the other.
+
+        The frontend only shows pictures for a single choice, so the grid comes
+        back after each pick until *Save and close* is chosen.
+        """
         if user_input is not None:
             choice = user_input.get("player", "")
+            if choice == DONE_OPTION:
+                return await self.async_step_save()
             if choice == SEARCH_OPTION:
                 return await self.async_step_search()
-            self._options[CONF_FAVORITE_PLAYERS] = _clean_list([*favorites, choice])
-            self._query = ""
-            return await self.async_step_init()
+            self._options[CONF_FAVORITE_PLAYERS] = _clean_list(
+                [*self._options[CONF_FAVORITE_PLAYERS], choice]
+            )
 
+        favorites: list[str] = self._options[CONF_FAVORITE_PLAYERS]
         players = await self._async_players()
-        options = [_grid_option(p) for p in _grid_candidates(players, favorites, self._query)]
-        options.append({"value": SEARCH_OPTION, "label": "Search"})
+        candidates = _grid_candidates(players, favorites, self._query)
+        if not candidates and self._query:
+            self._query = ""  # every match was picked: back to the best ranked
+            candidates = _grid_candidates(players, favorites, "")
+        options = [
+            {"value": DONE_OPTION, "label": "Save and close"},
+            {"value": SEARCH_OPTION, "label": "Search"},
+            *(_grid_option(p) for p in candidates),
+        ]
         return self.async_show_form(
             step_id="add_favorite",
             data_schema=vol.Schema(
                 {vol.Required("player"): PictureSelectSelector(options, "player_grid")}
             ),
-            description_placeholders={"query": self._query or "-", "count": str(len(players))},
+            description_placeholders={
+                "favorites": ", ".join(favorites) or "-",
+                "query": self._query or "-",
+                "count": str(len(players)),
+            },
         )
 
     async def async_step_search(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

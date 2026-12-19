@@ -6,6 +6,15 @@ All notable changes are documented here. The project follows
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-19
+
+### Changed
+- Lovelace card redesign: each player on a row of their own, highlighted
+  while throwing and when they win; sets and legs in score pills; round and
+  format as tags; 180s and checkouts stand out in the last visits;
+  statistics as comparison bars; upcoming matches and results as rounded
+  rows.
+
 ## [0.3.0] - 2026-12-19
 
 ### Added

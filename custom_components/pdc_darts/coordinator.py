@@ -52,6 +52,7 @@ from .const import (
 from .events import EventTracker
 from .exceptions import ApiForbiddenError, ApiNotFoundError, ApiRateLimitError, PdcDartsError
 from .models import Match, MatchDetail, MatchStatus, Snapshot
+from .players import async_get_saved_player_directory
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
@@ -158,11 +159,18 @@ class PdcDartsCoordinator(DataUpdateCoordinator[PdcDartsData]):
         self.known_competitions: list[str] = []
         self.known_players: list[str] = []
         self._details: dict[str, MatchDetail] = {}
+        #: Directory photos (casefolded name -> URL), used when the feed has none.
+        self.player_photos: dict[str, str] = {}
         self._detail_blocked_until: datetime | None = None
 
     # --- setup / storage ------------------------------------------------------
     async def _async_setup(self) -> None:
         """Load persisted baselines before the first refresh."""
+        self.player_photos = {
+            p.name.casefold(): p.photo
+            for p in await async_get_saved_player_directory(self.hass)
+            if p.photo
+        }
         stored = await self._store.async_load()
         if stored:
             self.tracker = EventTracker(stored.get("baselines") or {}, primed=True)

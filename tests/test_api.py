@@ -16,6 +16,7 @@ from custom_components.pdc_darts.api.dartscores import (
     DartScoresProvider,
     as_float,
     as_int,
+    parse_competitions,
     parse_detail,
     parse_player_directory,
     parse_retry_after,
@@ -34,7 +35,15 @@ from custom_components.pdc_darts.exceptions import (
 )
 from custom_components.pdc_darts.models import MatchFormat, MatchStatus, PlayerProfile
 
-from .conftest import DETAIL_URL, LIVE_URL, PLAYERS_URL, load_json, load_text
+from .conftest import (
+    DETAIL_URL,
+    EVENTS_URL,
+    LIVE_URL,
+    PAST_EVENTS_URL,
+    PLAYERS_URL,
+    load_json,
+    load_text,
+)
 
 LONDON = ZoneInfo("Europe/London")
 
@@ -301,3 +310,36 @@ async def test_get_players(hass: HomeAssistant, aioclient_mock: AiohttpClientMoc
     aioclient_mock.get(PLAYERS_URL, text="<html></html>")
     with pytest.raises(ApiResponseError):
         await provider.async_get_players()
+
+
+def test_parse_competitions() -> None:
+    """Editions are merged into one name per competition."""
+    assert parse_competitions(load_text("events.html")) == [
+        "German Darts Championship",
+        "PDC World Darts Championship",
+        "Players Championship",
+        "Women's World Matchplay",
+    ]
+    assert parse_competitions("<html></html>") == []
+
+
+async def test_get_competitions(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
+    """Both pages are merged; one failing page is tolerated, two are an error."""
+    provider = DartScoresProvider(async_get_clientsession(hass))
+    aioclient_mock.get(EVENTS_URL, text=load_text("events.html"))
+    aioclient_mock.get(PAST_EVENTS_URL, text='<a href="/events/2026/x"><h2>The Masters</h2></a>')
+    names = await provider.async_get_competitions()
+    assert names[-1] == "Women's World Matchplay"
+    assert "The Masters" in names
+
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(EVENTS_URL, status=503)
+    aioclient_mock.get(PAST_EVENTS_URL, status=403)
+    with pytest.raises(ApiForbiddenError):
+        await provider.async_get_competitions()
+
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(EVENTS_URL, text="<html></html>")
+    aioclient_mock.get(PAST_EVENTS_URL, text="<html></html>")
+    with pytest.raises(ApiResponseError):
+        await provider.async_get_competitions()

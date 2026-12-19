@@ -26,6 +26,8 @@ Manual alternative / alternative manuelle: copy `dist/pdc-darts-card.js` to
 | `show_photos` | `true` | only if the integration's *Player photos* option is on |
 | `show_schedule` / `show_results` | `true` | today's lists |
 | `max_matches` / `max_schedule` / `max_results` | `4` / `5` / `5` | |
+| `highlight_favorites` | `true` | ★ next to favourite players and an accent on their matches |
+| `favorites_only` | `false` | show only matches with a favourite player |
 | `live_entity`, `current_entity`, `schedule_entity`, `results_entity`, `api_entity`, `update_entity` | integration defaults | |
 
 ```yaml

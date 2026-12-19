@@ -8,6 +8,7 @@ yet is *unknown*, not zero).
 
 from __future__ import annotations
 
+from collections.abc import Set
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
@@ -50,11 +51,17 @@ class Player:
     provider_id: int | None = None
     url: str | None = None
 
-    def as_dict(self, *, include_photo: bool) -> dict[str, Any]:
-        """Serialise for entity attributes."""
-        data: dict[str, Any] = {"name": self.name, "country": self.country}
+    def as_dict(
+        self, *, include_photo: bool, favorite: bool = False, fallback_photo: str | None = None
+    ) -> dict[str, Any]:
+        """Serialise for entity attributes.
+
+        ``fallback_photo`` (from the player directory) is used only when the
+        live feed has no photo for the player.
+        """
+        data: dict[str, Any] = {"name": self.name, "country": self.country, "favorite": favorite}
         if include_photo:
-            data["photo"] = self.photo
+            data["photo"] = self.photo or fallback_photo
         return data
 
 
@@ -375,7 +382,7 @@ class Match:
             return None
         return f"{self.home_score}-{self.away_score}"
 
-    def player_side(self, names: set[str]) -> Side | None:
+    def player_side(self, names: Set[str]) -> Side | None:
         """Return the side of the first player whose casefolded name is in names."""
         if self.home.name.casefold() in names:
             return "home"

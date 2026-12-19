@@ -19,8 +19,15 @@ views:
             max_matches: 4
             max_schedule: 5
             max_results: 5
+            highlight_favorites: true # ★ on favourite players
+            favorites_only: false     # true: only matches of favourite players
             grid_options:
               columns: full
+          # Today's matches in Home Assistant's calendar card.
+          - type: calendar
+            entities:
+              - calendar.pdc_darts_matches
+            initial_view: listWeek
 
       # 2. Built-in cards only (no custom card).
       - type: grid

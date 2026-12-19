@@ -14,7 +14,9 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClien
 from custom_components.pdc_darts.api.dartscores import (
     BASE_URL,
     DETAIL_PATH,
+    EVENTS_PATH,
     LIVE_PATH,
+    PAST_EVENTS_PATH,
     PLAYERS_PATH,
 )
 from custom_components.pdc_darts.const import DEFAULT_OPTIONS, DOMAIN, NAME
@@ -23,6 +25,8 @@ FIXTURES = Path(__file__).parent / "fixtures"
 LIVE_URL = f"{BASE_URL}{LIVE_PATH}"
 DETAIL_URL = f"{BASE_URL}{DETAIL_PATH}"
 PLAYERS_URL = f"{BASE_URL}{PLAYERS_PATH}"
+EVENTS_URL = f"{BASE_URL}{EVENTS_PATH}"
+PAST_EVENTS_URL = f"{BASE_URL}{PAST_EVENTS_PATH}"
 
 
 def load_text(name: str) -> str:
@@ -74,4 +78,6 @@ def mock_api(
     aioclient_mock.get(LIVE_URL, json=live_payload)
     aioclient_mock.get(DETAIL_URL, json=load_json("match_visits_sets.json"))
     aioclient_mock.get(PLAYERS_URL, text=load_text("players.html"))
+    aioclient_mock.get(EVENTS_URL, text=load_text("events.html"))
+    aioclient_mock.get(PAST_EVENTS_URL, status=503)  # one page down: the other is enough
     return aioclient_mock

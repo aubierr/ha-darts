@@ -1,0 +1,93 @@
+blueprint:
+  name: PDC Darts Live - actions on match events
+  description: >-
+    Run your own actions (lights, sound, AWTRIX, TTS...) when something happens
+    in a PDC darts match: a 180, a leg or set won, a match started or ended, a
+    favourite win. The event data is available in the actions as
+    `trigger.event.data` (player, home, away, scores, competition...).
+    Lance vos propres actions lors d'un événement de match PDC.
+  domain: automation
+  author: PDC Darts Live
+  source_url: https://github.com/aubierr/ha-darts/blob/main/blueprints/automation/pdc_darts/event_actions.yaml
+  homeassistant:
+    min_version: 2026.10.0
+  input:
+    events:
+      name: Events / Événements
+      default:
+        - pdc_darts_180
+      selector:
+        select:
+          multiple: true
+          options:
+            - label: "180"
+              value: pdc_darts_180
+            - label: Leg won / Leg remporté
+              value: pdc_darts_leg_won
+            - label: Set won / Set remporté
+              value: pdc_darts_set_won
+            - label: Match started / Début de match
+              value: pdc_darts_match_started
+            - label: Match ended / Fin de match
+              value: pdc_darts_match_ended
+            - label: Favourite won / Victoire d'un favori
+              value: pdc_darts_favorite_won
+            - label: Score changed / Score modifié
+              value: pdc_darts_score_changed
+    favorites_only:
+      name: Favourites only / Favoris uniquement
+      description: Only for matches of a favourite player.
+      default: false
+      selector:
+        boolean: {}
+    favorite_side_only:
+      name: Only when the favourite scores / Seulement quand le favori marque
+      description: >-
+        For 180, leg and set events: only when the player concerned is a
+        favourite, not their opponent.
+      default: false
+      selector:
+        boolean: {}
+    actions:
+      name: Actions
+      selector:
+        action: {}
+
+mode: queued
+max: 20
+
+triggers:
+  - trigger: event
+    event_type: pdc_darts_180
+  - trigger: event
+    event_type: pdc_darts_leg_won
+  - trigger: event
+    event_type: pdc_darts_set_won
+  - trigger: event
+    event_type: pdc_darts_match_started
+  - trigger: event
+    event_type: pdc_darts_match_ended
+  - trigger: event
+    event_type: pdc_darts_favorite_won
+  - trigger: event
+    event_type: pdc_darts_score_changed
+
+variables:
+  wanted: !input events
+  favorites_only: !input favorites_only
+  favorite_side_only: !input favorite_side_only
+
+conditions:
+  - condition: template
+    value_template: "{{ trigger.event.event_type in wanted }}"
+  - condition: template
+    value_template: >-
+      {{ not favorites_only
+         or trigger.event.event_type == 'pdc_darts_favorite_won'
+         or (trigger.event.data.favorite | default(false)) }}
+  - condition: template
+    value_template: >-
+      {{ not favorite_side_only
+         or trigger.event.data.player_favorite | default(true) }}
+
+actions: !input actions

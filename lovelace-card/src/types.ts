@@ -34,6 +34,8 @@ export interface LovelaceCardConfig {
   max_matches?: number;
   max_schedule?: number;
   max_results?: number;
+  highlight_favorites?: boolean;
+  favorites_only?: boolean;
 }
 
 export type Side = "home" | "away";
@@ -42,6 +44,7 @@ export interface PlayerAttr {
   name: string;
   country: string | null;
   photo?: string | null;
+  favorite?: boolean;
 }
 
 export interface SetAttr {

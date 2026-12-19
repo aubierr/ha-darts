@@ -16,7 +16,7 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClien
 from custom_components.pdc_darts.config_flow import DONE_OPTION, REMOVE_PREFIX, SEARCH_OPTION
 from custom_components.pdc_darts.const import DEFAULT_OPTIONS, DOMAIN
 
-from .conftest import LIVE_URL, PLAYERS_URL, load_text
+from .conftest import EVENTS_URL, LIVE_URL, PAST_EVENTS_URL, PLAYERS_URL, load_text
 
 
 async def test_user_flow(
@@ -25,6 +25,8 @@ async def test_user_flow(
     """The user picks competitions and favourites; defaults fill the rest."""
     aioclient_mock.get(LIVE_URL, json=live_payload)
     aioclient_mock.get(PLAYERS_URL, text=load_text("players.html"))
+    aioclient_mock.get(EVENTS_URL, text=load_text("events.html"))
+    aioclient_mock.get(PAST_EVENTS_URL, text=load_text("events.html"))
     result = await hass.config_entries.flow.async_init(
         DOMAIN, context={"source": config_entries.SOURCE_USER}
     )
@@ -34,6 +36,9 @@ async def test_user_flow(
     labels = {o["value"]: o["label"] for o in favorites}
     assert labels["Luke Littler"] == "Luke Littler (England)"  # from the directory
     assert labels["Carl Sneyd"] == "Carl Sneyd (England)"
+    competitions = _selector(result, "competitions").config["options"]
+    assert "Players Championship" in competitions  # from the events pages
+    assert "Women's World Matchplay" in competitions
 
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"],
@@ -77,7 +82,9 @@ async def test_user_flow_errors_then_retry(
 
     aioclient_mock.clear_requests()
     aioclient_mock.get(LIVE_URL, json=live_payload)
-    aioclient_mock.get(PLAYERS_URL, status=500)  # directory optional
+    aioclient_mock.get(PLAYERS_URL, status=500)  # directories optional
+    aioclient_mock.get(EVENTS_URL, status=500)
+    aioclient_mock.get(PAST_EVENTS_URL, exc=TimeoutError())
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.FORM
     assert result["errors"] is None
@@ -124,6 +131,8 @@ async def test_options_flow_reloads(
     assert result["step_id"] == "settings"
     schema_keys = {str(key) for key in result["data_schema"].schema}
     assert {"competitions", "scan_interval_live", "show_photos", "max_results"} <= schema_keys
+    competitions = _selector(result, "competitions").config["options"]
+    assert {"Players Championship", "German Darts Championship"} <= set(competitions)
 
     new = {
         **DEFAULT_OPTIONS,

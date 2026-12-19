@@ -8,6 +8,16 @@ All notable changes are documented here. The project follows
 
 ### Added
 - Favourites are shown first in the photo grid (★); picking one removes it.
+- Lovelace card: ★ and an accent on favourites' matches
+  (`highlight_favorites`) and a `favorites_only` option.
+- Blueprints: phone notifications and actions on match events, importable
+  in one click.
+- `calendar.pdc_darts_matches`: today's followed matches (estimated ends).
+- Competitions of the season and past tournaments (DartScores `/events` and
+  `/past-tournaments` pages, at most once a day) offered in the options.
+- Entity attributes: `favorite` on each player; photos missing from the live
+  feed are taken from the saved player directory.
+- Events: `favorite` (a favourite plays) and `player_favorite`.
 
 ## [0.2.1] - 2026-12-19
 

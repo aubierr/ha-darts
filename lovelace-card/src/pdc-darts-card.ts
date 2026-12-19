@@ -33,6 +33,8 @@ const DEFAULTS: Required<Omit<LovelaceCardConfig, "type" | "title">> = {
   max_matches: 4,
   max_schedule: 5,
   max_results: 5,
+  highlight_favorites: true,
+  favorites_only: false,
 };
 
 const OK_API_STATES = new Set(["ok", "delayed", "unknown"]);
@@ -48,6 +50,10 @@ function fmt(value: number | null | undefined, digits = 0): string {
 function asMatches(entity: HassEntity | undefined): MatchAttr[] {
   const matches = entity?.attributes["matches"];
   return Array.isArray(matches) ? (matches as MatchAttr[]) : [];
+}
+
+function isFavorite(m: MatchAttr): boolean {
+  return Boolean(m.home?.favorite || m.away?.favorite);
 }
 
 export class PdcDartsCard extends LitElement {
@@ -84,6 +90,8 @@ export class PdcDartsCard extends LitElement {
             { name: "show_photos", selector: { boolean: {} } },
             { name: "show_schedule", selector: { boolean: {} } },
             { name: "show_results", selector: { boolean: {} } },
+            { name: "highlight_favorites", selector: { boolean: {} } },
+            { name: "favorites_only", selector: { boolean: {} } },
           ],
         },
         {
@@ -175,9 +183,21 @@ export class PdcDartsCard extends LitElement {
     const matches = asMatches(this._state(this._config.live_entity));
     const current = this._state(this._config.current_entity);
     const currentAttrs = current?.attributes as Partial<MatchAttr> | undefined;
-    return matches.map((m) =>
-      currentAttrs && currentAttrs.id === m.id ? { ...m, ...currentAttrs } as MatchAttr : m,
+    return this._onlyFavorites(
+      matches.map((m) =>
+        currentAttrs && currentAttrs.id === m.id ? ({ ...m, ...currentAttrs } as MatchAttr) : m,
+      ),
     );
+  }
+
+  private _onlyFavorites(matches: MatchAttr[]): MatchAttr[] {
+    return this._config?.favorites_only ? matches.filter(isFavorite) : matches;
+  }
+
+  private _star(favorite: boolean | undefined): TemplateResult | typeof nothing {
+    return favorite && this._config!.highlight_favorites
+      ? html`<span class="fav" title=${this._t("favorite")}>★</span>`
+      : nothing;
   }
 
   // --- render ------------------------------------------------------------------------
@@ -203,7 +223,9 @@ export class PdcDartsCard extends LitElement {
             ? nothing
             : matches.length
               ? matches.map((m) => this._match(m))
-              : html`<div class="empty">${this._t("no_live")}</div>`}
+              : html`<div class="empty">
+                  ${this._t(c.favorites_only ? "no_favorite_live" : "no_live")}
+                </div>`}
         ${c.show_schedule ? this._schedule() : nothing}
         ${c.show_results ? this._results() : nothing}
       </ha-card>
@@ -247,7 +269,9 @@ export class PdcDartsCard extends LitElement {
         ? `${isSets && m.current_set != null ? `${this._t("set")} ${m.current_set} · ` : ""}${this._t("leg")} ${m.current_leg}`
         : "";
     return html`
-      <section class="match">
+      <section
+        class="match ${c.highlight_favorites && isFavorite(m) ? "favorite" : ""}"
+      >
         <div class="meta">
           <span class="competition">${m.competition}</span>
           ${m.round ? html`<span>· ${m.round}</span>` : nothing}
@@ -288,7 +312,7 @@ export class PdcDartsCard extends LitElement {
       </div>
       <div class="name">
         <span class="player ${m.winner_side === side ? "winner" : ""}">
-          ${p.name}
+          ${p.name}${this._star(p.favorite)}
           ${thrower === side
             ? html`<span class="throw" title=${this._t("estimated_thrower")}>●</span>`
             : nothing}
@@ -377,7 +401,7 @@ export class PdcDartsCard extends LitElement {
     const c = this._config!;
     const entity = this._state(c.schedule_entity);
     if (!entity || UNAVAILABLE.has(entity.state) || c.max_schedule === 0) return nothing;
-    const matches = asMatches(entity).slice(0, c.max_schedule);
+    const matches = this._onlyFavorites(asMatches(entity)).slice(0, c.max_schedule);
     return html`
       <div class="section-title">${this._t("upcoming")}</div>
       ${matches.length
@@ -385,7 +409,10 @@ export class PdcDartsCard extends LitElement {
             ${matches.map(
               (m) => html`<li>
                 <span class="time">${this._time(m.start)}</span>
-                <span class="players">${m.home.name} – ${m.away.name}</span>
+                <span class="players"
+                  >${m.home.name}${this._star(m.home.favorite)} –
+                  ${m.away.name}${this._star(m.away.favorite)}</span
+                >
                 <span class="small">${m.round ?? ""}</span>
               </li>`,
             )}
@@ -398,7 +425,7 @@ export class PdcDartsCard extends LitElement {
     const c = this._config!;
     const entity = this._state(c.results_entity);
     if (!entity || UNAVAILABLE.has(entity.state) || c.max_results === 0) return nothing;
-    const matches = asMatches(entity).slice(0, c.max_results);
+    const matches = this._onlyFavorites(asMatches(entity)).slice(0, c.max_results);
     return html`
       <div class="section-title">${this._t("results")}</div>
       ${matches.length
@@ -406,9 +433,13 @@ export class PdcDartsCard extends LitElement {
             ${matches.map(
               (m) => html`<li>
                 <span class="players">
-                  <span class=${m.winner_side === "home" ? "winner" : ""}>${m.home.name}</span>
+                  <span class=${m.winner_side === "home" ? "winner" : ""}
+                    >${m.home.name}${this._star(m.home.favorite)}</span
+                  >
                   <b class="score">${fmt(m.home_score)}–${fmt(m.away_score)}</b>
-                  <span class=${m.winner_side === "away" ? "winner" : ""}>${m.away.name}</span>
+                  <span class=${m.winner_side === "away" ? "winner" : ""}
+                    >${m.away.name}${this._star(m.away.favorite)}</span
+                  >
                 </span>
                 <span class="small">${m.round ?? ""}</span>
               </li>`,
@@ -426,6 +457,7 @@ export class PdcDartsCard extends LitElement {
       --pdc-muted: var(--secondary-text-color, #727272);
       --pdc-line: var(--divider-color, rgba(127, 127, 127, 0.25));
       --pdc-soft: var(--secondary-background-color, rgba(127, 127, 127, 0.08));
+      --pdc-fav: var(--warning-color, #ffa600);
     }
     ha-card {
       padding: 12px 16px 16px;
@@ -486,6 +518,15 @@ export class PdcDartsCard extends LitElement {
       border-radius: 12px;
       padding: 10px 12px;
       margin: 10px 0;
+    }
+    .match.favorite {
+      border-color: var(--pdc-fav);
+      box-shadow: inset 3px 0 0 var(--pdc-fav);
+    }
+    .fav {
+      color: var(--pdc-fav);
+      margin-left: 4px;
+      font-size: 0.9em;
     }
     .meta {
       display: flex;

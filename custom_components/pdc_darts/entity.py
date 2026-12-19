@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Set
 from dataclasses import fields, replace
 from typing import Any
 
@@ -10,7 +11,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import CONF_SHOW_PHOTOS, DOMAIN, MANUFACTURER, MAX_VISIT_HISTORY, NAME, VERSION
 from .coordinator import PdcDartsCoordinator
-from .models import Match, MatchDetail, MatchStatus, SideStats
+from .models import Match, MatchDetail, MatchStatus, Player, SideStats
 
 
 class PdcDartsEntity(CoordinatorEntity[PdcDartsCoordinator]):
@@ -50,8 +51,22 @@ def match_attributes(
     detail: MatchDetail | None = None,
     include_stats: bool = True,
     include_visits: bool = False,
+    favorites: Set[str] = frozenset(),
+    photos: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
-    """Serialise a match for attributes, keeping it compact."""
+    """Serialise a match for attributes, keeping it compact.
+
+    ``favorites`` holds casefolded names; ``photos`` maps casefolded names to
+    directory photos used when the live feed has none.
+    """
+    photos = photos or {}
+
+    def player(p: Player) -> dict[str, Any]:
+        key = p.name.casefold()
+        return p.as_dict(
+            include_photo=include_photos, favorite=key in favorites, fallback_photo=photos.get(key)
+        )
+
     data: dict[str, Any] = {
         "id": match.id,
         "status": match.status.value,
@@ -63,8 +78,8 @@ def match_attributes(
         "best_of_legs": match.best_of_legs,
         "sets_to_win": match.sets_to_win,
         "legs_to_win": match.legs_to_win,
-        "home": match.home.as_dict(include_photo=include_photos),
-        "away": match.away.as_dict(include_photo=include_photos),
+        "home": player(match.home),
+        "away": player(match.away),
         "home_score": match.home_score,
         "away_score": match.away_score,
         "home_sets": match.home_sets,

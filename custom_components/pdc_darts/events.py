@@ -14,6 +14,7 @@ fires the same event twice:
 
 from __future__ import annotations
 
+from collections.abc import Set
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
@@ -41,8 +42,12 @@ class DartsEvent:
     data: dict[str, Any]
 
 
-def match_event_data(match: Match) -> dict[str, Any]:
-    """Common payload of every match event."""
+def match_event_data(match: Match, favorites: Set[str] = frozenset()) -> dict[str, Any]:
+    """Common payload of every match event.
+
+    ``favorite`` tells whether a favourite player is in the match, so that
+    automations and blueprints can keep only their matches.
+    """
     return {
         "match_id": match.id,
         "competition": match.event,
@@ -59,6 +64,7 @@ def match_event_data(match: Match) -> dict[str, Any]:
         "away_legs": match.away_legs,
         "best_of_sets": match.best_of_sets,
         "best_of_legs": match.best_of_legs,
+        "favorite": match.player_side(favorites) is not None if favorites else False,
     }
 
 
@@ -122,11 +128,11 @@ class EventTracker:
             current["ended_fired"] = match.status is MatchStatus.FINISHED
             self._baselines[match.id] = current
             if self.primed and match.status is MatchStatus.LIVE:
-                return [DartsEvent(EVENT_MATCH_STARTED, match_event_data(match))]
+                return [DartsEvent(EVENT_MATCH_STARTED, match_event_data(match, favorites))]
             return []
 
         events: list[DartsEvent] = []
-        base = match_event_data(match)
+        base = match_event_data(match, favorites)
 
         # --- one-shot: start ---------------------------------------------------
         if match.status is MatchStatus.LIVE and not prev.get("started_fired"):
@@ -161,6 +167,10 @@ class EventTracker:
 
         prev["status"] = current["status"]
         prev["seen"] = current["seen"]
+        for event in events:
+            player = event.data.get("player") if "side" in event.data else None
+            if isinstance(player, str):
+                event.data["player_favorite"] = player.casefold() in favorites
         return events
 
     def _diff_scores(

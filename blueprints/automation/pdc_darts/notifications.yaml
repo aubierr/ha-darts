@@ -1,0 +1,148 @@
+blueprint:
+  name: PDC Darts Live - notifications
+  description: >-
+    Phone notifications for PDC darts matches (PDC Darts Live integration):
+    match started, set won, 180, final result, favourite win, data provider
+    down and back. Optionally only for matches of your favourite players.
+    Notifications PDC Darts Live : début de match, set remporté, 180,
+    résultat final, victoire d'un favori, fournisseur indisponible et rétabli.
+  domain: automation
+  author: PDC Darts Live
+  source_url: https://github.com/aubierr/ha-darts/blob/main/blueprints/automation/pdc_darts/notifications.yaml
+  homeassistant:
+    min_version: 2026.10.0
+  input:
+    notify_device:
+      name: Phone / Téléphone
+      description: Device of the Home Assistant Companion app.
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    language:
+      name: Language / Langue
+      default: en
+      selector:
+        select:
+          options:
+            - label: English
+              value: en
+            - label: Français
+              value: fr
+    favorites_only:
+      name: Favourites only / Favoris uniquement
+      description: >-
+        Only notify for matches of a favourite player (set in the integration
+        options). The favourite win and data provider notifications are not
+        affected.
+      default: true
+      selector:
+        boolean: {}
+    notify_started:
+      name: Match started / Début de match
+      default: true
+      selector:
+        boolean: {}
+    notify_set:
+      name: Set won / Set remporté
+      default: false
+      selector:
+        boolean: {}
+    notify_180:
+      name: "180"
+      default: true
+      selector:
+        boolean: {}
+    notify_ended:
+      name: Final result / Résultat final
+      default: true
+      selector:
+        boolean: {}
+    notify_favorite_won:
+      name: Favourite won / Victoire d'un favori
+      default: true
+      selector:
+        boolean: {}
+    notify_api:
+      name: Data provider down and back / Fournisseur indisponible et rétabli
+      default: false
+      selector:
+        boolean: {}
+
+mode: queued
+max: 20
+
+triggers:
+  - trigger: event
+    event_type: pdc_darts_match_started
+    id: started
+  - trigger: event
+    event_type: pdc_darts_set_won
+    id: set
+  - trigger: event
+    event_type: pdc_darts_180
+    id: "180"
+  - trigger: event
+    event_type: pdc_darts_match_ended
+    id: ended
+  - trigger: event
+    event_type: pdc_darts_favorite_won
+    id: favorite_won
+  - trigger: event
+    event_type: pdc_darts_api_unavailable
+    id: api_down
+  - trigger: event
+    event_type: pdc_darts_api_restored
+    id: api_up
+
+variables:
+  lang: !input language
+  favorites_only: !input favorites_only
+  enabled:
+    started: !input notify_started
+    set: !input notify_set
+    "180": !input notify_180
+    ended: !input notify_ended
+    favorite_won: !input notify_favorite_won
+    api_down: !input notify_api
+    api_up: !input notify_api
+  d: "{{ trigger.event.data }}"
+  fr: "{{ lang == 'fr' }}"
+  score: >-
+    {% if d.format == 'sets' %}{{ d.home_sets }}-{{ d.away_sets }}
+    {%- else %}{{ d.home_legs }}-{{ d.away_legs }}{% endif %}
+  title: >-
+    {% if trigger.id in ['api_down', 'api_up'] %}PDC Darts Live
+    {%- else %}🎯 {{ d.competition }}{% endif %}
+  message: >-
+    {% if trigger.id == 'started' %}
+    {{ d.home }} vs {{ d.away }}{{ ' a commencé' if fr else ' has started' }}{{ ' (' ~ d.round ~ ')' if d.round }}
+    {% elif trigger.id == 'set' %}
+    {{ 'Set pour ' if fr else 'Set to ' }}{{ d.player }} : {{ d.home }} {{ score }} {{ d.away }}
+    {% elif trigger.id == '180' %}
+    180 ! {{ d.player }} ({{ d.count }}{{ ' dans le match' if fr else ' in the match' }})
+    {% elif trigger.id == 'ended' %}
+    {{ d.home }} {{ d.home_score }}-{{ d.away_score }} {{ d.away }}{{ ' · vainqueur : ' if fr else ' · winner: ' }}{{ d.winner or '?' }}
+    {% elif trigger.id == 'favorite_won' %}
+    🏆 {{ d.player }}{{ ' a gagné ' if fr else ' won ' }}{{ d.home_score }}-{{ d.away_score }}{{ ' contre ' if fr else ' against ' }}{{ d.loser }}
+    {% elif trigger.id == 'api_down' %}
+    {{ 'Fournisseur de données indisponible' if fr else 'Data provider unavailable' }}
+    {% else %}
+    {{ 'Fournisseur de données rétabli' if fr else 'Data provider back' }}
+    {% endif %}
+
+conditions:
+  - condition: template
+    value_template: "{{ enabled[trigger.id] }}"
+  - condition: template
+    value_template: >-
+      {{ not favorites_only
+         or trigger.id in ['favorite_won', 'api_down', 'api_up']
+         or (trigger.event.data.favorite | default(false)) }}
+
+actions:
+  - domain: mobile_app
+    type: notify
+    device_id: !input notify_device
+    title: "{{ title }}"
+    message: "{{ message | trim }}"

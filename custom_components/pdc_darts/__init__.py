@@ -18,11 +18,11 @@ from homeassistant.helpers.typing import ConfigType
 from .api import DartScoresProvider
 from .const import CARD_FILENAME, CARD_URL_BASE, DOMAIN, STORAGE_KEY, STORAGE_VERSION, VERSION
 from .coordinator import PdcDartsCoordinator
-from .players import async_remove_player_directory
+from .players import async_remove_directories
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
+PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.CALENDAR, Platform.SENSOR]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 type PdcDartsConfigEntry = ConfigEntry[PdcDartsCoordinator]
@@ -64,6 +64,6 @@ async def async_unload_entry(hass: HomeAssistant, entry: PdcDartsConfigEntry) ->
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Delete persisted event baselines and the player directory."""
+    """Delete persisted event baselines and the cached directories."""
     await Store(hass, STORAGE_VERSION, f"{STORAGE_KEY}.{entry.entry_id}").async_remove()
-    await async_remove_player_directory(hass)
+    await async_remove_directories(hass)

@@ -87,6 +87,19 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "live": {
+        "name": "Live"
+      },
+      "api_available": {
+        "name": "API available"
+      }
+    },
+    "calendar": {
+      "matches": {
+        "name": "PDC matches"
+      }
+    },
     "sensor": {
       "live_matches": {
         "name": "Live matches"
@@ -134,14 +147,6 @@
           "rate_limited": "Rate limited",
           "error": "Error"
         }
-      }
-    },
-    "binary_sensor": {
-      "live": {
-        "name": "Live"
-      },
-      "api_available": {
-        "name": "API available"
       }
     }
   },

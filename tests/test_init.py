@@ -30,6 +30,7 @@ EXPECTED = [
     "sensor.pdc_darts_api_status",
     "binary_sensor.pdc_darts_live",
     "binary_sensor.pdc_darts_api_available",
+    "calendar.pdc_darts_matches",
 ]
 
 

@@ -21,7 +21,7 @@ from . import PdcDartsConfigEntry
 from .const import CONF_DETAILED_STATS, CONF_MAX_RESULTS, CONF_MAX_SCHEDULE
 from .coordinator import PdcDartsCoordinator, PdcDartsData
 from .entity import PdcDartsEntity, match_attributes
-from .models import MatchFormat
+from .models import Match, MatchFormat
 
 PARALLEL_UPDATES = 0
 
@@ -74,10 +74,14 @@ class PdcSensorDescription(SensorEntityDescription):
 
 
 # --- value / attribute functions ---------------------------------------------
+def _match_attrs(coord: PdcDartsCoordinator, match: Match, **kwargs: Any) -> dict[str, Any]:
+    return match_attributes(match, favorites=coord.favorites, photos=coord.player_photos, **kwargs)
+
+
 def _live_attrs(coord: PdcDartsCoordinator, data: PdcDartsData, photos: bool) -> dict[str, Any]:
     return {
         "matches": [
-            match_attributes(m, include_photos=photos, detail=data.details.get(m.id))
+            _match_attrs(coord, m, include_photos=photos, detail=data.details.get(m.id))
             for m in data.live
         ],
         "untracked_live": data.untracked_live,
@@ -90,7 +94,8 @@ def _current_attrs(coord: PdcDartsCoordinator, data: PdcDartsData, photos: bool)
     match = data.current
     if match is None:
         return {"live": False, "stale": data.stale}
-    attrs = match_attributes(
+    attrs = _match_attrs(
+        coord,
         match,
         include_photos=photos,
         detail=data.details.get(match.id),
@@ -189,7 +194,7 @@ def _next_attrs(coord: PdcDartsCoordinator, data: PdcDartsData, photos: bool) ->
     match = data.next_match
     if match is None:
         return {}
-    attrs = match_attributes(match, include_photos=photos, include_stats=False)
+    attrs = _match_attrs(coord, match, include_photos=photos, include_stats=False)
     attrs["title"] = match.title
     return attrs
 
@@ -210,14 +215,14 @@ def _last_result_attrs(
     match = data.last_result
     if match is None:
         return {}
-    return match_attributes(match, include_photos=photos)
+    return _match_attrs(coord, match, include_photos=photos)
 
 
 def _schedule_attrs(coord: PdcDartsCoordinator, data: PdcDartsData, photos: bool) -> dict[str, Any]:
     limit = int(coord.options[CONF_MAX_SCHEDULE])
     return {
         "matches": [
-            match_attributes(m, include_photos=photos, include_stats=False)
+            _match_attrs(coord, m, include_photos=photos, include_stats=False)
             for m in data.schedule[:limit]
         ],
         "date": data.snapshot.local_date,
@@ -227,7 +232,7 @@ def _schedule_attrs(coord: PdcDartsCoordinator, data: PdcDartsData, photos: bool
 def _results_attrs(coord: PdcDartsCoordinator, data: PdcDartsData, photos: bool) -> dict[str, Any]:
     limit = int(coord.options[CONF_MAX_RESULTS])
     return {
-        "matches": [match_attributes(m, include_photos=photos) for m in data.results[:limit]],
+        "matches": [_match_attrs(coord, m, include_photos=photos) for m in data.results[:limit]],
         "date": data.snapshot.local_date,
     }
 

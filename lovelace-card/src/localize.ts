@@ -32,6 +32,8 @@ const STRINGS = {
     missing_entity: "Entity not found",
     visits_behind: "Visits are catching up",
     updated: "Updated",
+    favorite: "Favourite player",
+    no_favorite_live: "No favourite playing right now",
   },
   fr: {
     live: "En direct",
@@ -64,6 +66,8 @@ const STRINGS = {
     missing_entity: "Entité introuvable",
     visits_behind: "Volées en cours de rattrapage",
     updated: "Mis à jour",
+    favorite: "Joueur favori",
+    no_favorite_live: "Aucun favori en cours de match",
   },
 } as const;
 
@@ -91,4 +95,6 @@ export const EDITOR_LABELS: Record<string, { en: string; fr: string }> = {
   max_matches: { en: "Max live matches", fr: "Matchs en direct max." },
   max_schedule: { en: "Max upcoming matches", fr: "Prochains matchs max." },
   max_results: { en: "Max results", fr: "Résultats max." },
+  highlight_favorites: { en: "Highlight favourites (★)", fr: "Mettre en avant les favoris (★)" },
+  favorites_only: { en: "Favourites' matches only", fr: "Matchs des favoris uniquement" },
 };

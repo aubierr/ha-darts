@@ -87,6 +87,19 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "live": {
+        "name": "En direct"
+      },
+      "api_available": {
+        "name": "API disponible"
+      }
+    },
+    "calendar": {
+      "matches": {
+        "name": "Matchs PDC"
+      }
+    },
     "sensor": {
       "live_matches": {
         "name": "Matchs en direct"
@@ -134,14 +147,6 @@
           "rate_limited": "Limite de requêtes atteinte",
           "error": "Erreur"
         }
-      }
-    },
-    "binary_sensor": {
-      "live": {
-        "name": "En direct"
-      },
-      "api_available": {
-        "name": "API disponible"
       }
     }
   },

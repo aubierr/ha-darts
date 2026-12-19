@@ -40,6 +40,7 @@ events for your automations, a dedicated Lovelace card and AWTRIX NG examples.
 - [Configuration](#configuration)
 - [Entities](#entities)
 - [Events](#events)
+- [Blueprints](#blueprints)
 - [Lovelace card](#lovelace-card)
 - [AWTRIX NG](#awtrix-ng)
 - [Refresh strategy and errors](#refresh-strategy-and-errors)
@@ -93,7 +94,7 @@ typed in *Settings → Favourite players*.
 
 | Option | Default | Description |
 |---|---|---|
-| Competitions | all | A value matches every competition whose name contains it (`Players Championship` matches `Players Championship 34`). Competitions not played today can be typed. |
+| Competitions | all | A value matches every competition whose name contains it (`Players Championship` matches `Players Championship 34`). The list offers today's competitions and every competition of the DartScores `/events` and `/past-tournaments` pages (editions merged); others can be typed. |
 | Favourite players | none | Full names, with the country in the list. Their matches come first and trigger `pdc_darts_favorite_won`. |
 | Only favourites | off | Ignore other matches when favourites are set. |
 | Live interval | 30 s | While a followed match is live. |
@@ -125,6 +126,7 @@ language independent.
 | `sensor.pdc_darts_api_status` | `ok`, `delayed`, `timeout`, `connection_error`, `server_error`, `forbidden`, `rate_limited`, `invalid_response`… | `consecutive_errors`, `last_error`, `retry_after`, `refresh_mode`, `refresh_interval` |
 | `binary_sensor.pdc_darts_live` | on while a followed match is live | `match_ids` |
 | `binary_sensor.pdc_darts_api_available` | connectivity | `status` |
+| `calendar.pdc_darts_matches` | on while a followed match is live | today's followed matches as calendar events (★ for favourites); end times are estimated |
 
 Notes:
 
@@ -150,7 +152,9 @@ Notes:
 
 Each event carries: `match_id`, `competition`, `round`, `format`, `status`,
 `home`, `away`, `home_score`, `away_score`, `home_sets`, `away_sets`,
-`home_legs`, `away_legs`, `best_of_sets`, `best_of_legs`.
+`home_legs`, `away_legs`, `best_of_sets`, `best_of_legs`, `favorite` (a
+favourite player is in the match). Events about one player (`leg_won`,
+`set_won`, `180`) also carry `player_favorite`.
 
 | Event | Extra data |
 |---|---|
@@ -185,6 +189,17 @@ automation:
 
 More in [examples/automations.yaml](examples/automations.yaml).
 
+## Blueprints
+
+Ready-made automations, imported in one click:
+
+| Blueprint | Import |
+|---|---|
+| **Notifications** on the phone (Companion app): match started, set won, 180, final result, favourite win, data provider down/back. English or French, favourites only or all matches. | [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Faubierr%2Fha-darts%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpdc_darts%2Fnotifications.yaml) |
+| **Actions on match events**: run your own actions (lights, sound, AWTRIX, TTS…) on a 180, leg, set, match start/end or favourite win, optionally only when a favourite scores. | [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Faubierr%2Fha-darts%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpdc_darts%2Fevent_actions.yaml) |
+
+Files: [blueprints/automation/pdc_darts](blueprints/automation/pdc_darts).
+
 ## Lovelace card
 
 ```yaml
@@ -196,7 +211,9 @@ title: PDC Darts
 
 The card has a visual editor. Options: `show_stats`, `show_set_board`,
 `show_last_visits`, `show_photos`, `show_schedule`, `show_results`,
-`max_matches`, `max_schedule`, `max_results` and the entity ids (defaults
+`highlight_favorites` (★ and an accent on favourites' matches, on by
+default), `favorites_only` (hide the other matches), `max_matches`,
+`max_schedule`, `max_results` and the entity ids (defaults
 match the integration). It only reads Home Assistant entities, follows light
 and dark themes, adapts to phones, and says explicitly when data is
 unavailable, stale or delayed. See [examples/dashboard.yaml](examples/dashboard.yaml)
@@ -237,6 +254,11 @@ match, sets, legs, 180 notification, final result. See
 - **Photos:** URLs point to a third-party host; rights are unknown, hence off by
   default in the entities. The favourites grid of the options shows them in
   your browser only (nothing is stored).
+- **Calendar:** today only (the provider publishes nothing further), with
+  estimated end times (the provider has none).
+- **Competition list:** read from the HTML `/events` and `/past-tournaments`
+  pages; if they change, the list falls back to the competitions seen in
+  matches and free typing.
 - **Player directory:** DartScores has no player API; the directory is parsed
   from its HTML `/players` page (180 ranked players, about 640 in all: the
   site's A–Z index stops at P). If the page changes, the picker falls back to

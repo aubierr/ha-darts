@@ -5,9 +5,11 @@ Uses two public, *undocumented* JSON endpoints of DartScores.co.uk:
 * ``/api/live.php`` - live matches, today's results and today's schedule;
 * ``/api/match-visits.php?match=<id>`` - visit-by-visit detail of one match.
 
-There is no player API, so the player directory is read from the public
-``/players`` page (HTML, allowed by robots.txt). It is fetched at most once a
-day, only when the options are opened (see ``players.py``).
+There is no player or competition API, so the player directory and the list
+of competitions are read from the public ``/players``, ``/events`` and
+``/past-tournaments`` pages
+(HTML, allowed by robots.txt). They are fetched at most once a day, only when
+the options are opened (see ``players.py``).
 
 The endpoints are not an official API: their format can change without notice.
 Parsing is therefore defensive - unknown or malformed values become ``None``.
@@ -37,6 +39,7 @@ from ..exceptions import (
     ApiResponseError,
     ApiServerError,
     ApiTimeoutError,
+    PdcDartsError,
 )
 from ..models import (
     Leg,
@@ -60,6 +63,8 @@ BASE_URL = "https://dartscores.co.uk"
 LIVE_PATH = "/api/live.php"
 DETAIL_PATH = "/api/match-visits.php"
 PLAYERS_PATH = "/players"
+EVENTS_PATH = "/events"
+PAST_EVENTS_PATH = "/past-tournaments"
 USER_AGENT = f"HomeAssistant-PDCDartsLive/{VERSION} (+{PROJECT_URL})"
 
 _STATUS_MAP: dict[int, MatchStatus] = {
@@ -520,6 +525,29 @@ def parse_player_directory(page: str) -> list[PlayerProfile]:
     return sorted(profiles.values(), key=lambda p: (p.rank is None, p.rank or 0, p.name.casefold()))
 
 
+_EVENT_LINK_RE = re.compile(r'<a[^>]*href="/events/\d{4}/[a-z0-9-]+"[^>]*>(.*?)</a>', re.S)
+_EVENT_NUMBER_RE = re.compile(r"\s*(?:\(\d{4}\)|\d+)$")
+
+
+def parse_competitions(page: str) -> list[str]:
+    """Parse the ``/events`` page into competition names, without editions.
+
+    Each event card has its title in an ``<h2>`` (the ``<strong>`` is the
+    date). Numbers of a series are dropped
+    (``Players Championship 15`` -> ``Players Championship``), so a name
+    matches every edition, like the competition filter does.
+    """
+    names: dict[str, str] = {}
+    for body in _EVENT_LINK_RE.findall(page):
+        title = _text(_first(r"<h2[^>]*>(.*?)</h2>", body))
+        if not title:
+            continue
+        name = _EVENT_NUMBER_RE.sub("", title).strip()
+        if name:
+            names.setdefault(name.casefold(), name)
+    return sorted(names.values(), key=str.casefold)
+
+
 class DartScoresProvider(DartsDataProvider):
     """Client for the DartScores.co.uk JSON endpoints."""
 
@@ -614,3 +642,19 @@ class DartScoresProvider(DartsDataProvider):
         if not players:
             raise ApiResponseError("no player found on the players page")
         return players
+
+    async def async_get_competitions(self) -> list[str]:
+        """Return the competitions of the ``/events`` and ``/past-tournaments`` pages."""
+        names: dict[str, str] = {}
+        error: PdcDartsError | None = None
+        for path in (EVENTS_PATH, PAST_EVENTS_PATH):
+            try:
+                page = await self._request(path, html=True)
+            except PdcDartsError as err:
+                error = err
+                continue
+            for name in parse_competitions(page if isinstance(page, str) else ""):
+                names.setdefault(name.casefold(), name)
+        if not names:
+            raise error or ApiResponseError("no competition found on the events pages")
+        return sorted(names.values(), key=str.casefold)

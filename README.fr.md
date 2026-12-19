@@ -81,7 +81,7 @@ autre nom peut être saisi dans *Réglages → Joueurs favoris*.
 
 | Option | Défaut | Description |
 |---|---|---|
-| Compétitions suivies | toutes | Une valeur correspond à toute compétition dont le nom la contient (`Players Championship` couvre `Players Championship 34`). On peut saisir des compétitions qui ne se jouent pas aujourd'hui. |
+| Compétitions suivies | toutes | Une valeur correspond à toute compétition dont le nom la contient (`Players Championship` couvre `Players Championship 34`). La liste propose les compétitions du jour et toutes celles des pages `/events` et `/past-tournaments` de DartScores (éditions regroupées) ; on peut aussi en saisir d'autres. |
 | Joueurs favoris | aucun | Noms complets, avec le pays dans la liste. Leurs matchs passent en premier et déclenchent `pdc_darts_favorite_won`. |
 | Uniquement les favoris | non | Ignore les autres matchs si des favoris sont définis. |
 | Intervalle en direct | 30 s | Pendant un match suivi en cours. |
@@ -113,6 +113,7 @@ identifiants sont stables et indépendants de la langue.
 | `sensor.pdc_darts_api_status` | `ok`, `delayed`, `timeout`, `connection_error`, `server_error`, `forbidden`, `rate_limited`, `invalid_response`… | `consecutive_errors`, `last_error`, `retry_after`, `refresh_mode`, `refresh_interval` |
 | `binary_sensor.pdc_darts_live` | actif pendant un match suivi | `match_ids` |
 | `binary_sensor.pdc_darts_api_available` | connectivité | `status` |
+| `calendar.pdc_darts_matches` | allumé pendant un match suivi | matchs suivis du jour en événements de calendrier (★ pour les favoris) ; heures de fin estimées |
 
 - Les matchs simultanés sont tous dans `sensor.pdc_darts_live_matches` →
   `matches` ; aucune entité n'est créée par match, rien ne s'accumule.
@@ -135,7 +136,9 @@ identifiants sont stables et indépendants de la langue.
 
 Chaque événement contient : `match_id`, `competition`, `round`, `format`,
 `status`, `home`, `away`, `home_score`, `away_score`, `home_sets`, `away_sets`,
-`home_legs`, `away_legs`, `best_of_sets`, `best_of_legs`.
+`home_legs`, `away_legs`, `best_of_sets`, `best_of_legs`, `favorite` (un
+joueur favori est dans le match). Les événements liés à un joueur (`leg_won`,
+`set_won`, `180`) portent aussi `player_favorite`.
 
 | Événement | Données supplémentaires |
 |---|---|
@@ -157,6 +160,17 @@ rien pour les matchs déjà commencés.
 
 Exemples : [examples/automations.yaml](examples/automations.yaml).
 
+## Blueprints
+
+Automatisations prêtes à l'emploi, importées en un clic :
+
+| Blueprint | Import |
+|---|---|
+| **Notifications** sur le téléphone (application Companion) : début de match, set remporté, 180, résultat final, victoire d'un favori, fournisseur indisponible/rétabli. En français ou en anglais, favoris uniquement ou tous les matchs. | [![Importer le blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Faubierr%2Fha-darts%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpdc_darts%2Fnotifications.yaml) |
+| **Actions sur les événements de match** : lancez vos propres actions (lumières, son, AWTRIX, TTS…) sur un 180, un leg, un set, un début/une fin de match ou une victoire de favori, éventuellement seulement quand un favori marque. | [![Importer le blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Faubierr%2Fha-darts%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpdc_darts%2Fevent_actions.yaml) |
+
+Fichiers : [blueprints/automation/pdc_darts](blueprints/automation/pdc_darts).
+
 ## Carte Lovelace
 
 ```yaml
@@ -167,7 +181,9 @@ title: PDC Darts
 <img src="docs/images/card-light.png" width="300" align="right" alt="pdc-darts-card, thème clair">
 
 La carte dispose d'un éditeur graphique et respecte les thèmes clairs et
-sombres. Voir [examples/dashboard.yaml](examples/dashboard.yaml) et
+sombres. Options des favoris : `highlight_favorites` (★ et liseré sur les
+matchs des favoris, activé par défaut) et `favorites_only` (masque les autres
+matchs). Voir [examples/dashboard.yaml](examples/dashboard.yaml) et
 [lovelace-card/README.md](lovelace-card/README.md).
 
 ## AWTRIX NG
@@ -205,6 +221,11 @@ cours, sets, legs, notification de 180, résultat final. Voir
 - **Photos :** hébergées par un tiers, droits inconnus, désactivées par défaut
   dans les entités. La grille des favoris des options les affiche seulement
   dans votre navigateur (rien n'est enregistré).
+- **Calendrier :** uniquement le jour même (le fournisseur ne publie rien
+  au-delà), avec des heures de fin estimées (le fournisseur n'en donne pas).
+- **Liste des compétitions :** lue dans les pages HTML `/events` et
+  `/past-tournaments` ; si elles changent, la liste se rabat sur les
+  compétitions vues dans les matchs et la saisie libre.
 - **Annuaire des joueurs :** DartScores n'a pas d'API de joueurs ; l'annuaire
   est lu dans sa page HTML `/players` (180 joueurs classés, environ 640 au
   total : l'index A–Z du site s'arrête à P). Si la page change, le choix se

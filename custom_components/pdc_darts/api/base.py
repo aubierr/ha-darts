@@ -43,3 +43,11 @@ class DartsDataProvider(ABC):
         of ``PdcDartsError`` on failure.
         """
         return []
+
+    async def async_get_competitions(self) -> list[str]:
+        """Return the names of the competitions the provider covers (optional).
+
+        Providers without such a list return an empty list. Raises a subclass
+        of ``PdcDartsError`` on failure.
+        """
+        return []

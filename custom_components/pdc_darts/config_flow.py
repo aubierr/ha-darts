@@ -55,7 +55,7 @@ from .const import (
 )
 from .exceptions import ApiConnectionError, ApiForbiddenError, ApiRateLimitError, PdcDartsError
 from .models import PlayerProfile, Snapshot
-from .players import async_get_player_directory
+from .players import async_get_competition_directory, async_get_player_directory
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -289,6 +289,11 @@ async def _async_directory(
     return await async_get_player_directory(hass, provider)
 
 
+async def _async_competitions(hass: HomeAssistant, provider: DartsDataProvider | None) -> list[str]:
+    provider = provider or DartScoresProvider(async_get_clientsession(hass))
+    return await async_get_competition_directory(hass, provider)
+
+
 async def _async_probe(hass: HomeAssistant) -> tuple[Snapshot | None, str | None]:
     """Check the provider answers. Returns (snapshot, error_key)."""
     provider = DartScoresProvider(async_get_clientsession(hass))
@@ -315,6 +320,7 @@ class PdcDartsConfigFlow(ConfigFlow, domain=DOMAIN):
         """Initialise the flow."""
         self._snapshot: Snapshot | None = None
         self._directory: list[PlayerProfile] | None = None
+        self._season: list[str] = []
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Check the provider and choose what to follow."""
@@ -333,7 +339,9 @@ class PdcDartsConfigFlow(ConfigFlow, domain=DOMAIN):
                 )
         if self._directory is None:
             self._directory = await _async_directory(self.hass, None)
+            self._season = await _async_competitions(self.hass, None)
         competitions, players = _detected(self._snapshot)
+        competitions = [*competitions, *self._season]
         return self.async_show_form(
             step_id="user",
             data_schema=vol.Schema(
@@ -480,6 +488,13 @@ class PdcDartsOptionsFlow(OptionsFlowWithReload):
         if user_input is not None:
             return self.async_create_entry(data=_normalise({**self._options, **user_input}))
         competitions, players = self._known()
+        coordinator = self._coordinator
+        competitions = [
+            *competitions,
+            *await _async_competitions(
+                self.hass, coordinator.provider if coordinator is not None else None
+            ),
+        ]
         return self.async_show_form(
             step_id="settings",
             data_schema=_options_schema(

@@ -83,6 +83,7 @@ REQUEST_TIMEOUT: Final = 15
 STORAGE_VERSION: Final = 1
 STORAGE_KEY: Final = f"{DOMAIN}.state"
 PLAYERS_STORAGE_KEY: Final = f"{DOMAIN}.players"
+COMPETITIONS_STORAGE_KEY: Final = f"{DOMAIN}.competitions"
 #: The player directory (an HTML page) is fetched at most once a day.
 PLAYER_DIRECTORY_TTL: Final = timedelta(hours=24)
 #: Players shown at once in the favourites photo grid.

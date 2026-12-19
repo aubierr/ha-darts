@@ -6,6 +6,8 @@ All notable changes are documented here. The project follows
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-19
+
 ### Changed
 - The favourites photo grid comes back after each pick, with *Save and close*
   and *Search* tiles first, so several favourites are added in a row.

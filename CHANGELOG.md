@@ -6,6 +6,8 @@ All notable changes are documented here. The project follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-19
+
 ### Added
 - Favourites are shown first in the photo grid (★); picking one removes it.
 - Lovelace card: ★ and an accent on favourites' matches

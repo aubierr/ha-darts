@@ -1,6 +1,6 @@
 {
   "name": "pdc-darts-card",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Lovelace card for the PDC Darts Live Home Assistant integration",
   "license": "MIT",
   "private": true,

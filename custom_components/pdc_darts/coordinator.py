@@ -8,6 +8,7 @@ clearly flagged as stale - for a short grace period.
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
@@ -320,9 +321,9 @@ class PdcDartsCoordinator(DataUpdateCoordinator[PdcDartsData]):
                 del self._details[match_id]
         if self._detail_blocked_until and now < self._detail_blocked_until:
             return
-        budget = MAX_DETAIL_REQUESTS_PER_CYCLE
+        wanted: list[Match] = []
         for match in live:
-            if budget <= 0:
+            if len(wanted) >= MAX_DETAIL_REQUESTS_PER_CYCLE:
                 break
             cached = self._details.get(match.id)
             visit_count = match.live.visit_count if match.live else None
@@ -333,27 +334,30 @@ class PdcDartsCoordinator(DataUpdateCoordinator[PdcDartsData]):
                 and cached.live.visit_count == visit_count
             ):
                 continue
-            budget -= 1
-            self.health.detail_requests += 1
-            try:
-                detail = await self.provider.async_get_match_detail(match.id)
-            except ApiNotFoundError:
+            wanted.append(match)
+        if not wanted:
+            return
+        # Fetch in parallel: the view waits for the slowest request, not the sum.
+        self.health.detail_requests += len(wanted)
+        outcomes = await asyncio.gather(
+            *(self.provider.async_get_match_detail(m.id) for m in wanted),
+            return_exceptions=True,
+        )
+        for match, outcome in zip(wanted, outcomes, strict=True):
+            if isinstance(outcome, ApiNotFoundError):
                 _LOGGER.debug("No detail available for match %s", match.id)
-            except (ApiRateLimitError, ApiForbiddenError) as err:
-                delay = max(err.retry_after or 0, float(self._interval_for(MODE_IDLE)))
+            elif isinstance(outcome, ApiRateLimitError | ApiForbiddenError):
+                delay = max(outcome.retry_after or 0, float(self._interval_for(MODE_IDLE)))
                 self._detail_blocked_until = now + timedelta(seconds=delay)
-                _LOGGER.warning("Detail endpoint refused (%s), pausing for %ss", err, delay)
-                return
-            except PdcDartsError as err:
-                _LOGGER.debug("Detail for match %s failed: %s", match.id, err)
-                return
+                _LOGGER.warning("Detail endpoint refused (%s), pausing for %ss", outcome, delay)
+            elif isinstance(outcome, PdcDartsError):
+                _LOGGER.debug("Detail for match %s failed: %s", match.id, outcome)
+            elif isinstance(outcome, BaseException):
+                raise outcome
+            elif outcome.match_id != match.id:
+                _LOGGER.debug("Ignoring detail of %s returned for %s", outcome.match_id, match.id)
             else:
-                if detail.match_id != match.id:
-                    _LOGGER.debug(
-                        "Ignoring detail of %s returned for %s", detail.match_id, match.id
-                    )
-                    continue
-                self._details[match.id] = detail
+                self._details[match.id] = outcome
 
     # --- errors -------------------------------------------------------------------
     def _mark_success(self, now: datetime) -> None:

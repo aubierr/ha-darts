@@ -50,7 +50,7 @@ async def test_live_interval(
     """Live matches use the live interval."""
     coordinator = await _setup(hass, mock_entry)
     assert coordinator.health.mode == MODE_LIVE
-    assert coordinator.update_interval == timedelta(seconds=30)
+    assert coordinator.update_interval == timedelta(seconds=10)
 
 
 @pytest.mark.freeze_time("2026-12-19 04:50:00+00:00")
@@ -78,7 +78,7 @@ async def test_imminent_interval(
     _respond(aioclient_mock, json=schedule_payload)
     coordinator = await _setup(hass, mock_entry)
     assert coordinator.health.mode == MODE_IMMINENT
-    assert coordinator.update_interval == timedelta(seconds=60)
+    assert coordinator.update_interval == timedelta(seconds=30)
 
 
 async def test_offseason_interval(
@@ -115,7 +115,7 @@ async def test_stale_then_unavailable_then_restored(
     assert hass.states.get("sensor.pdc_darts_live_matches").state == "2"
     assert hass.states.get("sensor.pdc_darts_current_match").attributes["stale"] is True
     assert hass.states.get("sensor.pdc_darts_api_status").state == "server_error"
-    assert coordinator.update_interval == timedelta(seconds=60)
+    assert coordinator.update_interval == timedelta(seconds=30)
     assert down == []
 
     freezer.tick(timedelta(minutes=11))
@@ -127,7 +127,7 @@ async def test_stale_then_unavailable_then_restored(
     assert hass.states.get("sensor.pdc_darts_live_matches").state == "unavailable"
     # API entities stay available to explain the problem.
     assert hass.states.get("sensor.pdc_darts_api_status").state == "server_error"
-    assert coordinator.update_interval == timedelta(seconds=120)
+    assert coordinator.update_interval == timedelta(seconds=60)
 
     await coordinator.async_refresh()
     assert len(down) == 1  # no duplicate
@@ -138,7 +138,7 @@ async def test_stale_then_unavailable_then_restored(
     assert len(up) == 1
     assert hass.states.get("binary_sensor.pdc_darts_api_available").state == "on"
     assert hass.states.get("sensor.pdc_darts_live_matches").state == "2"
-    assert coordinator.update_interval == timedelta(seconds=30)
+    assert coordinator.update_interval == timedelta(seconds=10)
 
 
 @pytest.mark.freeze_time(FROZEN)

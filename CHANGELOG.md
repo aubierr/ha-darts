@@ -6,6 +6,14 @@ All notable changes are documented here. The project follows
 
 ## [Unreleased]
 
+### Changed
+- Faster live updates: the live interval defaults to 10 s (was 30 s), the
+  imminent interval to 30 s (was 60 s) and the minimum allowed interval is
+  now 10 s (was 20 s). Existing entries keep their saved intervals: lower
+  them in the integration options.
+- Match details (visits, statistics) of several live matches are fetched in
+  parallel instead of one after another.
+
 ## [0.3.1] - 2026-12-19
 
 ### Changed

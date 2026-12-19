@@ -282,6 +282,7 @@ match, sets, legs, 180 notification, final result. See
 | `delayed` / stale banner | Provider data is late; nothing to do on your side. |
 | A competition is missing | Check the *Competitions* option (empty = all) and that it appears on DartScores. |
 | Events missing | Option *Events* on; the match must be followed; nothing fires on the first cycle after install. |
+| Card error *Custom element doesn't exist: pdc-darts-card* (after an install or update) | Restart Home Assistant, then force-reload the page (Ctrl+F5 / Cmd+Shift+R) or reset the frontend cache in the Companion app settings. The browser still has the old page. If it persists, open `http://<your-HA>:8123/pdc_darts_static/pdc-darts-card.js`: a 404 means the integration did not load. |
 
 Download diagnostics from the integration page (favourite players are
 redacted) and enable debug logs with:

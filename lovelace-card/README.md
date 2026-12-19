@@ -48,3 +48,9 @@ npm ci
 npm run build   # type-check, bundle to dist/ and copy into the integration
 npm run watch
 ```
+
+## Troubleshooting
+
+*Custom element doesn't exist: pdc-darts-card* after an install or update:
+restart Home Assistant, then force-reload the page (Ctrl+F5) or reset the
+Companion app frontend cache.

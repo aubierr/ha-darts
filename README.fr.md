@@ -249,6 +249,7 @@ cours, sets, legs, notification de 180, résultat final. Voir
 | Bandeau « retardées » / « obsolètes » | Données du fournisseur en retard ; rien à faire. |
 | Compétition absente | Option *Compétitions suivies* (vide = toutes) et présence sur DartScores. |
 | Pas d'événement | Option *Événements* activée ; match suivi ; rien au premier cycle après installation. |
+| Erreur de carte *Custom element doesn't exist: pdc-darts-card* (après une installation ou une mise à jour) | Redémarrez Home Assistant, puis forcez le rechargement de la page (Ctrl+F5 / Cmd+Maj+R) ou réinitialisez le cache du frontend dans les paramètres de l'application Companion. Le navigateur garde l'ancienne page. Si l'erreur persiste, ouvrez `http://<votre-HA>:8123/pdc_darts_static/pdc-darts-card.js` : une erreur 404 signifie que l'intégration ne s'est pas chargée. |
 
 Téléchargez les diagnostics depuis la page de l'intégration (les favoris sont
 masqués) et activez les journaux de débogage :

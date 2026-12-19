@@ -130,8 +130,12 @@ automation:
            if trigger.platform == 'state' and trigger.to_state
               and trigger.entity_id == 'sensor.pdc_darts_current_match' else {} }}
     actions:
-      - delay:
-          seconds: "{{ [tv_delay - (now().timestamp() - changed_at), 0] | max }}"
+      - variables:
+          wait: "{{ [tv_delay - (now().timestamp() - changed_at), 0] | max }}"
+      - if: "{{ wait > 0 }}"
+        then:
+          - delay:
+              seconds: "{{ wait }}"
       - action: script.pdc_darts_awtrix_refresh
         data:
           match: "{{ snapshot }}"
@@ -147,10 +151,14 @@ automation:
     variables:
       prefix: "awtrixNG"
     actions:
-      - delay:
-          seconds: >-
+      - variables:
+          wait: >-
             {{ [states('input_number.pdc_darts_tv_delay') | float(0)
                 - (now() - trigger.event.time_fired).total_seconds(), 0] | max }}
+      - if: "{{ wait > 0 }}"
+        then:
+          - delay:
+              seconds: "{{ wait }}"
       - action: mqtt.publish
         data:
           topic: "{{ prefix }}/cmd/notify"
@@ -172,10 +180,14 @@ automation:
       prefix: "awtrixNG"
       d: "{{ trigger.event.data }}"
     actions:
-      - delay:
-          seconds: >-
+      - variables:
+          wait: >-
             {{ [states('input_number.pdc_darts_tv_delay') | float(0)
                 - (now() - trigger.event.time_fired).total_seconds(), 0] | max }}
+      - if: "{{ wait > 0 }}"
+        then:
+          - delay:
+              seconds: "{{ wait }}"
       - action: mqtt.publish
         data:
           topic: "{{ prefix }}/cmd/notify"

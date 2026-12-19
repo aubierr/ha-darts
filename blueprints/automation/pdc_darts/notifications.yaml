@@ -159,10 +159,14 @@ conditions:
          or (trigger.event.data.favorite | default(false)) }}
 
 actions:
-  - delay:
-      seconds: >-
+  - variables:
+      wait: >-
         {{ [(0 if trigger.id in ['api_down', 'api_up'] else tv_delay | float(0))
             - (now() - trigger.event.time_fired).total_seconds(), 0] | max }}
+  - if: "{{ wait > 0 }}"
+    then:
+      - delay:
+          seconds: "{{ wait }}"
   - domain: mobile_app
     type: notify
     device_id: !input notify_device

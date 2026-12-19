@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from datetime import timedelta
 from pathlib import Path
 import shutil
@@ -122,14 +123,18 @@ async def test_event_actions_tv_delay(
         },
     )
 
+    # async_block_till_done() would wait for the delayed runs: let the loop
+    # spin instead while they are waiting.
     hass.bus.async_fire("pdc_darts_180", _event(side="home", player="A", count=1))
     hass.bus.async_fire("pdc_darts_180", _event(side="home", player="A", count=2))
-    await hass.async_block_till_done()
+    for _ in range(10):
+        await asyncio.sleep(0)
     assert calls == []
 
     freezer.tick(timedelta(seconds=5))
     async_fire_time_changed(hass)
-    await hass.async_block_till_done()
+    for _ in range(10):
+        await asyncio.sleep(0)
     assert calls == []
 
     # Both fire together: the queued run already waited 10 s, it does not wait again.

@@ -108,8 +108,12 @@ conditions:
          or trigger.event.data.player_favorite | default(true) }}
 
 actions:
-  - delay:
-      seconds: >-
+  - variables:
+      wait: >-
         {{ [tv_delay | float(0)
             - (now() - trigger.event.time_fired).total_seconds(), 0] | max }}
+  - if: "{{ wait > 0 }}"
+    then:
+      - delay:
+          seconds: "{{ wait }}"
   - sequence: !input actions

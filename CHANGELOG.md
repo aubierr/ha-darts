@@ -6,6 +6,8 @@ All notable changes are documented here. The project follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-19
+
 ### Added
 - Options menu with a photo grid to add favourite players (photo, country,
   PDC rank) and a search by name or country.

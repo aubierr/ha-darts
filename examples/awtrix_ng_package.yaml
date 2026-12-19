@@ -14,17 +14,41 @@
 # keys such as "color", "duration", "lifetime" or "rainbow" here.
 #
 # Set your clock's MQTT prefix below (default: the device uid).
+#
+# TV delay: the clock follows the venue a few seconds behind, which is usually
+# AHEAD of the TV or stream. Set "Darts: TV delay" (input_number below, on any
+# dashboard) to your broadcast delay and the score, the 180s and the result
+# are shown that much later, in sync with the screen. 0 = as soon as known.
+
+input_number:
+  pdc_darts_tv_delay:
+    name: "Darts: TV delay"
+    icon: mdi:television-play
+    min: 0
+    max: 120
+    step: 1
+    unit_of_measurement: s
+    mode: box
 
 script:
   pdc_darts_awtrix_refresh:
     alias: "Darts → AWTRIX NG: refresh apps"
     mode: queued
     max: 2
+    fields:
+      match:
+        description: >-
+          Attributes of sensor.pdc_darts_current_match to show (a delayed
+          snapshot). Without it, the current state is shown.
     variables:
       prefix: "awtrixNG"          # ← your AWTRIX NG MQTT prefix
       icon: ""                    # ← optional icon id stored on the clock (/ICONS/<id>.gif)
-      live: "{{ is_state('binary_sensor.pdc_darts_live', 'on') }}"
-      m: "{{ states.sensor.pdc_darts_current_match.attributes if live else {} }}"
+      live: >-
+        {{ (match.home is defined and match.home is not none) if match is defined and match
+           else is_state('binary_sensor.pdc_darts_live', 'on') }}
+      m: >-
+        {{ match if match is defined and match
+           else (states.sensor.pdc_darts_current_match.attributes if live else {}) }}
     sequence:
       - if: "{{ not live or m.get('home') is none }}"
         then:
@@ -82,7 +106,11 @@ script:
 automation:
   - id: pdc_darts_awtrix_refresh
     alias: "Darts → AWTRIX NG: follow the current match"
-    mode: restart
+    # Queued (not restart) so that, with a TV delay, every score is shown in
+    # order instead of being cancelled by the next one.
+    mode: queued
+    max: 50
+    max_exceeded: silent
     triggers:
       # Fires on state AND attribute changes of the current match.
       - trigger: state
@@ -91,17 +119,38 @@ automation:
         entity_id: binary_sensor.pdc_darts_live
       - trigger: homeassistant
         event: start
+    variables:
+      tv_delay: "{{ states('input_number.pdc_darts_tv_delay') | float(0) }}"
+      # When the change happened; the time spent in the queue is deducted.
+      changed_at: >-
+        {{ trigger.to_state.last_updated.timestamp()
+           if trigger.platform == 'state' and trigger.to_state else now().timestamp() }}
+      snapshot: >-
+        {{ trigger.to_state.attributes
+           if trigger.platform == 'state' and trigger.to_state
+              and trigger.entity_id == 'sensor.pdc_darts_current_match' else {} }}
     actions:
+      - delay:
+          seconds: "{{ [tv_delay - (now().timestamp() - changed_at), 0] | max }}"
       - action: script.pdc_darts_awtrix_refresh
+        data:
+          match: "{{ snapshot }}"
 
   - id: pdc_darts_awtrix_180
     alias: "Darts → AWTRIX NG: 180 notification"
+    mode: queued
+    max: 20
+    max_exceeded: silent
     triggers:
       - trigger: event
         event_type: pdc_darts_180
     variables:
       prefix: "awtrixNG"
     actions:
+      - delay:
+          seconds: >-
+            {{ [states('input_number.pdc_darts_tv_delay') | float(0)
+                - (now() - trigger.event.time_fired).total_seconds(), 0] | max }}
       - action: mqtt.publish
         data:
           topic: "{{ prefix }}/cmd/notify"
@@ -113,6 +162,9 @@ automation:
 
   - id: pdc_darts_awtrix_result
     alias: "Darts → AWTRIX NG: final result"
+    mode: queued
+    max: 20
+    max_exceeded: silent
     triggers:
       - trigger: event
         event_type: pdc_darts_match_ended
@@ -120,6 +172,10 @@ automation:
       prefix: "awtrixNG"
       d: "{{ trigger.event.data }}"
     actions:
+      - delay:
+          seconds: >-
+            {{ [states('input_number.pdc_darts_tv_delay') | float(0)
+                - (now() - trigger.event.time_fired).total_seconds(), 0] | max }}
       - action: mqtt.publish
         data:
           topic: "{{ prefix }}/cmd/notify"

@@ -198,6 +198,9 @@ Ready-made automations, imported in one click:
 | **Notifications** on the phone (Companion app): match started, set won, 180, final result, favourite win, data provider down/back. English or French, favourites only or all matches. | [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Faubierr%2Fha-darts%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpdc_darts%2Fnotifications.yaml) |
 | **Actions on match events**: run your own actions (lights, sound, AWTRIX, TTS…) on a 180, leg, set, match start/end or favourite win, optionally only when a favourite scores. | [![Import blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Faubierr%2Fha-darts%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpdc_darts%2Fevent_actions.yaml) |
 
+Both have a **TV delay** setting (0-120 s) to line the events up with your
+TV or stream, which is often a few seconds behind the integration.
+
 Files: [blueprints/automation/pdc_darts](blueprints/automation/pdc_darts).
 
 ## Lovelace card

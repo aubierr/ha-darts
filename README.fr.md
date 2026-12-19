@@ -169,6 +169,10 @@ Automatisations prêtes à l'emploi, importées en un clic :
 | **Notifications** sur le téléphone (application Companion) : début de match, set remporté, 180, résultat final, victoire d'un favori, fournisseur indisponible/rétabli. En français ou en anglais, favoris uniquement ou tous les matchs. | [![Importer le blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Faubierr%2Fha-darts%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpdc_darts%2Fnotifications.yaml) |
 | **Actions sur les événements de match** : lancez vos propres actions (lumières, son, AWTRIX, TTS…) sur un 180, un leg, un set, un début/une fin de match ou une victoire de favori, éventuellement seulement quand un favori marque. | [![Importer le blueprint](https://my.home-assistant.io/badges/blueprint_import.svg)](https://my.home-assistant.io/redirect/blueprint_import/?blueprint_url=https%3A%2F%2Fgithub.com%2Faubierr%2Fha-darts%2Fblob%2Fmain%2Fblueprints%2Fautomation%2Fpdc_darts%2Fevent_actions.yaml) |
 
+Les deux ont un réglage **Décalage télé** (0 à 120 s) pour caler les
+événements sur la télé ou le stream, souvent quelques secondes en retard sur
+l'intégration.
+
 Fichiers : [blueprints/automation/pdc_darts](blueprints/automation/pdc_darts).
 
 ## Carte Lovelace

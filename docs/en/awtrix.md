@@ -27,6 +27,21 @@ Assistant stops sending updates for 3 minutes, AWTRIX NG keeps the app but
 draws a thin dark-red frame around it, so out-of-date scores are visible on
 the clock itself.
 
+## Syncing with the TV
+
+The integration follows the venue a few seconds behind (about 2-6 s), which
+is often **ahead** of the TV or stream: the clock could show "180!" before
+the dart lands on screen.
+
+The package creates `input_number.pdc_darts_tv_delay` ("Darts: TV delay",
+0-120 s). Set it to your broadcast delay and the score, the 180s and the
+result are shown that much later. Time already spent in the queue is
+deducted, so events close together do not add up their delays.
+
+To measure the delay: leave it at 0, note the gap between a score on the
+clock and the same score on screen over a few visits, and keep the smallest
+value (a little early beats late).
+
 ## Installation
 
 1. Connect the clock to your MQTT broker (AWTRIX NG web UI → MQTT) and note

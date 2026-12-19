@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
 from pathlib import Path
 import shutil
 from typing import Any
 
+from freezegun.api import FrozenDateTimeFactory
 from homeassistant.components.automation.config import AUTOMATION_BLUEPRINT_SCHEMA
 from homeassistant.components.blueprint import models
 from homeassistant.core import HomeAssistant, ServiceCall
@@ -13,7 +15,7 @@ from homeassistant.helpers.template import Template
 from homeassistant.setup import async_setup_component
 from homeassistant.util.yaml import load_yaml_dict
 import pytest
-from pytest_homeassistant_custom_component.common import async_mock_service
+from pytest_homeassistant_custom_component.common import async_fire_time_changed, async_mock_service
 
 BLUEPRINTS = Path(__file__).parent.parent / "blueprints" / "automation" / "pdc_darts"
 
@@ -101,6 +103,42 @@ async def test_event_actions_blueprint(hass: HomeAssistant, tmp_path: Path) -> N
     assert [c.data["player"] for c in calls] == ["Luke Littler"]
 
 
+async def test_event_actions_tv_delay(
+    hass: HomeAssistant, tmp_path: Path, freezer: FrozenDateTimeFactory
+) -> None:
+    """Actions wait for the TV delay; queued events do not add their delays up."""
+    hass.config.config_dir = str(tmp_path)
+    calls: list[ServiceCall] = async_mock_service(hass, "test", "darts")
+    path = _install(hass, "event_actions.yaml")
+    await _setup(
+        hass,
+        path,
+        {
+            "events": ["pdc_darts_180"],
+            "tv_delay": 10,
+            "actions": [
+                {"action": "test.darts", "data": {"count": "{{ trigger.event.data.count }}"}}
+            ],
+        },
+    )
+
+    hass.bus.async_fire("pdc_darts_180", _event(side="home", player="A", count=1))
+    hass.bus.async_fire("pdc_darts_180", _event(side="home", player="A", count=2))
+    await hass.async_block_till_done()
+    assert calls == []
+
+    freezer.tick(timedelta(seconds=5))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert calls == []
+
+    # Both fire together: the queued run already waited 10 s, it does not wait again.
+    freezer.tick(timedelta(seconds=6))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert [c.data["count"] for c in calls] == [1, 2]
+
+
 @pytest.mark.parametrize(
     ("trigger_id", "data", "lang", "expected"),
     [
@@ -145,7 +183,7 @@ async def test_notifications_blueprint(
     )
     config.validate()
     substituted = config.async_substitute()
-    assert substituted["actions"][0]["device_id"] == "abc"
+    assert substituted["actions"][-1]["device_id"] == "abc"
 
     variables: dict[str, Any] = {"trigger": {"id": trigger_id, "event": {"data": _event(**data)}}}
     for key, value in substituted["variables"].items():

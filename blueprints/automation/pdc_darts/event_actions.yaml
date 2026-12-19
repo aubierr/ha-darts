@@ -48,6 +48,22 @@ blueprint:
       default: false
       selector:
         boolean: {}
+    tv_delay:
+      name: TV delay / Décalage télé
+      description: >-
+        Wait this long before running, so the event lines up with your TV or
+        stream (often a few seconds, up to 30-40 s on a stream). The time
+        already spent waiting in the queue is deducted, so several events in a
+        row do not add up. / Attendre ce délai pour se caler sur la télé ou le
+        stream ; le temps déjà passé dans la file est déduit.
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 120
+          step: 1
+          unit_of_measurement: s
+          mode: slider
     actions:
       name: Actions
       selector:
@@ -76,6 +92,7 @@ variables:
   wanted: !input events
   favorites_only: !input favorites_only
   favorite_side_only: !input favorite_side_only
+  tv_delay: !input tv_delay
 
 conditions:
   - condition: template
@@ -90,4 +107,9 @@ conditions:
       {{ not favorite_side_only
          or trigger.event.data.player_favorite | default(true) }}
 
-actions: !input actions
+actions:
+  - delay:
+      seconds: >-
+        {{ [tv_delay | float(0)
+            - (now() - trigger.event.time_fired).total_seconds(), 0] | max }}
+  - sequence: !input actions

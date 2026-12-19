@@ -26,6 +26,23 @@ direct. Elles sont envoyées avec `lifetimeMs: 180000` et
 pendant 3 minutes, AWTRIX NG conserve l'app mais l'entoure d'un fin cadre
 rouge sombre. Un score obsolète est donc visible directement sur l'horloge.
 
+## Se caler sur la télé
+
+L'intégration suit la salle avec quelques secondes de retard (environ 2 à
+6 s), ce qui est souvent **en avance** sur la télé ou le stream : l'horloge
+pourrait afficher « 180! » avant que la fléchette n'arrive à l'écran.
+
+Le package crée le réglage `input_number.pdc_darts_tv_delay` (« Darts: TV
+delay », 0 à 120 s). Mettez-y votre décalage télé : le score, les 180 et le
+résultat sont alors affichés d'autant plus tard. Le temps déjà passé en file
+d'attente est déduit, donc plusieurs événements rapprochés ne cumulent pas
+leurs délais.
+
+Pour mesurer le décalage : laissez le réglage à 0, notez l'écart entre
+l'affichage d'un score sur l'horloge et sa mise à jour à l'écran, sur
+quelques volées, et gardez la plus petite valeur (mieux vaut un peu tôt
+qu'en retard).
+
 ## Installation
 
 1. Connecter l'horloge au broker MQTT (interface web AWTRIX NG → MQTT) et

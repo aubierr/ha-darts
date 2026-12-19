@@ -63,6 +63,23 @@ blueprint:
       default: true
       selector:
         boolean: {}
+    tv_delay:
+      name: TV delay / Décalage télé
+      description: >-
+        Wait this long before notifying, so the event lines up with your TV
+        or stream (often a few seconds, up to 30-40 s on a stream). Not
+        applied to the data provider notifications. The time
+        already spent waiting in the queue is deducted, so several events in a
+        row do not add up. / Attendre ce délai pour se caler sur la télé ou le
+        stream ; le temps déjà passé dans la file est déduit.
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 120
+          step: 1
+          unit_of_measurement: s
+          mode: slider
     notify_api:
       name: Data provider down and back / Fournisseur indisponible et rétabli
       default: false
@@ -98,6 +115,7 @@ triggers:
 variables:
   lang: !input language
   favorites_only: !input favorites_only
+  tv_delay: !input tv_delay
   enabled:
     started: !input notify_started
     set: !input notify_set
@@ -141,6 +159,10 @@ conditions:
          or (trigger.event.data.favorite | default(false)) }}
 
 actions:
+  - delay:
+      seconds: >-
+        {{ [(0 if trigger.id in ['api_down', 'api_up'] else tv_delay | float(0))
+            - (now() - trigger.event.time_fired).total_seconds(), 0] | max }}
   - domain: mobile_app
     type: notify
     device_id: !input notify_device

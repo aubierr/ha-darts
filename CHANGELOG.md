@@ -6,6 +6,12 @@ All notable changes are documented here. The project follows
 
 ## [Unreleased]
 
+### Added
+- TV delay: both blueprints have a "TV delay" input (0-120 s) and the AWTRIX
+  NG package an `input_number.pdc_darts_tv_delay`, so 180s, scores and
+  results can be lined up with a broadcast that runs behind the integration.
+  Time already spent in the queue is deducted, so delays never add up.
+
 ## [0.3.3] - 2026-12-19
 
 ### Changed

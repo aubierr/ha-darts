@@ -340,8 +340,7 @@ class PdcDartsCoordinator(DataUpdateCoordinator[PdcDartsData]):
         # Fetch in parallel: the view waits for the slowest request, not the sum.
         self.health.detail_requests += len(wanted)
         outcomes = await asyncio.gather(
-            *(self.provider.async_get_match_detail(m.id) for m in wanted),
-            return_exceptions=True,
+            *(self.provider.async_get_match_detail(m.id) for m in wanted), return_exceptions=True
         )
         for match, outcome in zip(wanted, outcomes, strict=True):
             if isinstance(outcome, ApiNotFoundError):

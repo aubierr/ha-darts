@@ -50,7 +50,7 @@ async def test_live_interval(
     """Live matches use the live interval."""
     coordinator = await _setup(hass, mock_entry)
     assert coordinator.health.mode == MODE_LIVE
-    assert coordinator.update_interval == timedelta(seconds=10)
+    assert coordinator.update_interval == timedelta(seconds=5)
 
 
 @pytest.mark.freeze_time("2026-12-19 04:50:00+00:00")
@@ -138,7 +138,7 @@ async def test_stale_then_unavailable_then_restored(
     assert len(up) == 1
     assert hass.states.get("binary_sensor.pdc_darts_api_available").state == "on"
     assert hass.states.get("sensor.pdc_darts_live_matches").state == "2"
-    assert coordinator.update_interval == timedelta(seconds=10)
+    assert coordinator.update_interval == timedelta(seconds=5)
 
 
 @pytest.mark.freeze_time(FROZEN)

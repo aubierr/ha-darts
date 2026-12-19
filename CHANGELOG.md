@@ -6,6 +6,12 @@ All notable changes are documented here. The project follows
 
 ## [Unreleased]
 
+### Changed
+- Live interval defaults to 5 s (was 10 s) and the minimum allowed interval
+  is now 5 s (was 10 s): DartScores updates after almost every visit, so the
+  card now trails the match by about 2-3 s on average. Existing entries keep
+  their saved intervals: lower them in the integration options.
+
 ## [0.3.2] - 2026-12-19
 
 ### Changed

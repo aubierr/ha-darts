@@ -27,11 +27,11 @@ CONF_MAX_RESULTS: Final = "max_results"
 CONF_MAX_SCHEDULE: Final = "max_schedule"
 
 # Default refresh intervals (seconds). Lower bounds protect the provider.
-DEFAULT_SCAN_INTERVAL_LIVE: Final = 10
+DEFAULT_SCAN_INTERVAL_LIVE: Final = 5
 DEFAULT_SCAN_INTERVAL_IMMINENT: Final = 30
 DEFAULT_SCAN_INTERVAL_IDLE: Final = 300
 DEFAULT_SCAN_INTERVAL_OFFSEASON: Final = 1800
-MIN_SCAN_INTERVAL: Final = 10
+MIN_SCAN_INTERVAL: Final = 5
 MAX_SCAN_INTERVAL: Final = 7200
 
 DEFAULT_ONLY_FAVORITES: Final = False

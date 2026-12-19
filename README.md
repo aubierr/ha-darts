@@ -97,7 +97,7 @@ typed in *Settings → Favourite players*.
 | Competitions | all | A value matches every competition whose name contains it (`Players Championship` matches `Players Championship 34`). The list offers today's competitions and every competition of the DartScores `/events` and `/past-tournaments` pages (editions merged); others can be typed. |
 | Favourite players | none | Full names, with the country in the list. Their matches come first and trigger `pdc_darts_favorite_won`. |
 | Only favourites | off | Ignore other matches when favourites are set. |
-| Live interval | 10 s | While a followed match is live. |
+| Live interval | 5 s | While a followed match is live. |
 | Imminent interval | 30 s | From 20 min before a scheduled match (and while it is late). |
 | Idle interval | 300 s | Match day, nothing live. |
 | Off-season interval | 1800 s | Nothing today. |

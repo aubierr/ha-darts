@@ -84,7 +84,7 @@ autre nom peut être saisi dans *Réglages → Joueurs favoris*.
 | Compétitions suivies | toutes | Une valeur correspond à toute compétition dont le nom la contient (`Players Championship` couvre `Players Championship 34`). La liste propose les compétitions du jour et toutes celles des pages `/events` et `/past-tournaments` de DartScores (éditions regroupées) ; on peut aussi en saisir d'autres. |
 | Joueurs favoris | aucun | Noms complets, avec le pays dans la liste. Leurs matchs passent en premier et déclenchent `pdc_darts_favorite_won`. |
 | Uniquement les favoris | non | Ignore les autres matchs si des favoris sont définis. |
-| Intervalle en direct | 10 s | Pendant un match suivi en cours. |
+| Intervalle en direct | 5 s | Pendant un match suivi en cours. |
 | Intervalle match imminent | 30 s | Dès 20 min avant un match programmé (et tant qu'il est en retard). |
 | Intervalle sans match en cours | 300 s | Jour de compétition, rien en direct. |
 | Intervalle hors compétition | 1800 s | Rien aujourd'hui. |

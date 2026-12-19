@@ -6,6 +6,8 @@ All notable changes are documented here. The project follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-19
+
 ### Added
 - TV delay: both blueprints have a "TV delay" input (0-120 s) and the AWTRIX
   NG package an `input_number.pdc_darts_tv_delay`, so 180s, scores and

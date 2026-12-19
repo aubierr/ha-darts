@@ -1,0 +1,1561 @@
+{
+ "ok": true,
+ "available": true,
+ "match": {
+  "id": 104673,
+  "status": 1,
+  "home": "Michael van Gerwen",
+  "away": "Jose Marques",
+  "event": "PDC World Darts Championship"
+ },
+ "summary": {
+  "available": true,
+  "visit_count": 129,
+  "current_set": 3,
+  "current_leg": 3,
+  "start_score": 501,
+  "home_remaining": 0,
+  "away_remaining": 25,
+  "home_last_visit": 40,
+  "away_last_visit": 56,
+  "leg_complete": true,
+  "set_board": {
+   "sets": [
+    {
+     "set": 1,
+     "home": 3,
+     "away": 2,
+     "complete": true
+    },
+    {
+     "set": 2,
+     "home": 3,
+     "away": 2,
+     "complete": true
+    },
+    {
+     "set": 3,
+     "home": 3,
+     "away": 0,
+     "complete": true
+    }
+   ],
+   "status": 1,
+   "best_of_sets": 5,
+   "best_of_legs": 5,
+   "home_name": "Michael van Gerwen",
+   "away_name": "Jose Marques",
+   "note": "",
+   "source": "provider + visits",
+   "current_set": 3,
+   "home_legs": 3,
+   "away_legs": 0,
+   "latest_complete": true
+  },
+  "visit_quality": {
+   "duplicates_excluded": 0,
+   "invalid_dart_counts": 5,
+   "duplicate_locations": [],
+   "invalid_dart_locations": [
+    {
+     "set": 1,
+     "leg": 1,
+     "visit": 11
+    },
+    {
+     "set": 1,
+     "leg": 5,
+     "visit": 9
+    },
+    {
+     "set": 2,
+     "leg": 2,
+     "visit": 10
+    },
+    {
+     "set": 2,
+     "leg": 5,
+     "visit": 8
+    },
+    {
+     "set": 3,
+     "leg": 2,
+     "visit": 8
+    }
+   ]
+  },
+  "raw_visit_count": 129,
+  "home_legs": 3,
+  "away_legs": 0
+ },
+ "legs": [
+  {
+   "set": 1,
+   "leg": 1,
+   "start_score": 501,
+   "complete": true,
+   "winner": "home",
+   "visits": [
+    {
+     "visit": 1,
+     "player_visit": 1,
+     "side": "home",
+     "score": 80,
+     "darts": 3,
+     "home_remaining": 421,
+     "away_remaining": 501,
+     "checkout": false
+    },
+    {
+     "visit": 2,
+     "player_visit": 1,
+     "side": "away",
+     "score": 100,
+     "darts": 3,
+     "home_remaining": 421,
+     "away_remaining": 401,
+     "checkout": false
+    },
+    {
+     "visit": 3,
+     "player_visit": 2,
+     "side": "home",
+     "score": 70,
+     "darts": 3,
+     "home_remaining": 351,
+     "away_remaining": 401,
+     "checkout": false
+    },
+    {
+     "visit": 4,
+     "player_visit": 2,
+     "side": "away",
+     "score": 59,
+     "darts": 3,
+     "home_remaining": 351,
+     "away_remaining": 342,
+     "checkout": false
+    },
+    {
+     "visit": 5,
+     "player_visit": 3,
+     "side": "home",
+     "score": 49,
+     "darts": 3,
+     "home_remaining": 302,
+     "away_remaining": 342,
+     "checkout": false
+    },
+    {
+     "visit": 6,
+     "player_visit": 3,
+     "side": "away",
+     "score": 135,
+     "darts": 3,
+     "home_remaining": 302,
+     "away_remaining": 207,
+     "checkout": false
+    },
+    {
+     "visit": 7,
+     "player_visit": 4,
+     "side": "home",
+     "score": 140,
+     "darts": 3,
+     "home_remaining": 162,
+     "away_remaining": 207,
+     "checkout": false
+    },
+    {
+     "visit": 8,
+     "player_visit": 4,
+     "side": "away",
+     "score": 25,
+     "darts": 3,
+     "home_remaining": 162,
+     "away_remaining": 182,
+     "checkout": false
+    },
+    {
+     "visit": 9,
+     "player_visit": 5,
+     "side": "home",
+     "score": 60,
+     "darts": 3,
+     "home_remaining": 102,
+     "away_remaining": 182,
+     "checkout": false
+    },
+    {
+     "visit": 10,
+     "player_visit": 5,
+     "side": "away",
+     "score": 130,
+     "darts": 3,
+     "home_remaining": 102,
+     "away_remaining": 52,
+     "checkout": false
+    },
+    {
+     "visit": 11,
+     "player_visit": 6,
+     "side": "home",
+     "score": 102,
+     "darts": null,
+     "home_remaining": 0,
+     "away_remaining": 52,
+     "checkout": true
+    }
+   ]
+  },
+  {
+   "set": 1,
+   "leg": 2,
+   "start_score": 501,
+   "complete": true,
+   "winner": "away",
+   "visits": [
+    {
+     "visit": 1,
+     "player_visit": 1,
+     "side": "away",
+     "score": 180,
+     "darts": 3,
+     "home_remaining": 501,
+     "away_remaining": 321,
+     "checkout": false
+    },
+    {
+     "visit": 2,
+     "player_visit": 1,
+     "side": "home",
+     "score": 100,
+     "darts": 3,
+     "home_remaining": 401,
+     "away_remaining": 321,
+     "checkout": false
+    },
+    {
+     "visit": 3,
+     "player_visit": 2,
+     "side": "away",
+     "score": 140,
+     "darts": 3,
+     "home_remaining": 401,
+     "away_remaining": 181,
+     "checkout": false
+    },
+    {
+     "visit": 4,
+     "player_visit": 2,
+     "side": "home",
+     "score": 95,
+     "darts": 3,
+     "home_remaining": 306,
+     "away_remaining": 181,
+     "checkout": false
+    },
+    {
+     "visit": 5,
+     "player_visit": 3,
+     "side": "away",
+     "score": 105,
+     "darts": 3,
+     "home_remaining": 306,
+     "away_remaining": 76,
+     "checkout": false
+    },
+    {
+     "visit": 6,
+     "player_visit": 3,
+     "side": "home",
+     "score": 59,
+     "darts": 3,
+     "home_remaining": 247,
+     "away_remaining": 76,
+     "checkout": false
+    },
+    {
+     "visit": 7,
+     "player_visit": 4,
+     "side": "away",
+     "score": 56,
+     "darts": 3,
+     "home_remaining": 247,
+     "away_remaining": 20,
+     "checkout": false
+    },
+    {
+     "visit": 8,
+     "player_visit": 4,
+     "side": "home",
+     "score": 100,
+     "darts": 3,
+     "home_remaining": 147,
+     "away_remaining": 20,
+     "checkout": false
+    },
+    {
+     "visit": 9,
+     "player_visit": 5,
+     "side": "away",
+     "score": 20,
+     "darts": 2,
+     "home_remaining": 147,
+     "away_remaining": 0,
+     "checkout": true
+    }
+   ]
+  },
+  {
+   "set": 1,
+   "leg": 3,
+   "start_score": 501,
+   "complete": true,
+   "winner": "home",
+   "visits": [
+    {
+     "visit": 1,
+     "player_visit": 1,
+     "side": "home",
+     "score": 140,
+     "darts": 3,
+     "home_remaining": 361,
+     "away_remaining": 501,
+     "checkout": false
+    },
+    {
+     "visit": 2,
+     "player_visit": 1,
+     "side": "away",
+     "score": 58,
+     "darts": 3,
+     "home_remaining": 361,
+     "away_remaining": 443,
+     "checkout": false
+    },
+    {
+     "visit": 3,
+     "player_visit": 2,
+     "side": "home",
+     "score": 77,
+     "darts": 3,
+     "home_remaining": 284,
+     "away_remaining": 443,
+     "checkout": false
+    },
+    {
+     "visit": 4,
+     "player_visit": 2,
+     "side": "away",
+     "score": 41,
+     "darts": 3,
+     "home_remaining": 284,
+     "away_remaining": 402,
+     "checkout": false
+    },
+    {
+     "visit": 5,
+     "player_visit": 3,
+     "side": "home",
+     "score": 100,
+     "darts": 3,
+     "home_remaining": 184,
+     "away_remaining": 402,
+     "checkout": false
+    },
+    {
+     "visit": 6,
+     "player_visit": 3,
+     "side": "away",
+     "score": 85,
+     "darts": 3,
+     "home_remaining": 184,
+     "away_remaining": 317,
+     "checkout": false
+    },
+    {
+     "visit": 7,
+     "player_visit": 4,
+     "side": "home",
+     "score": 100,
+     "darts": 3,
+     "home_remaining": 84,
+     "away_remaining": 317,
+     "checkout": false
+    },
+    {
+     "visit": 8,
+     "player_visit": 4,
+     "side": "away",
+     "score": 60,
+     "darts": 3,
+     "home_remaining": 84,
+     "away_remaining": 257,
+     "checkout": false
+    },
+    {
+     "visit": 9,
+     "player_visit": 5,
+     "side": "home",
+     "score": 52,
+     "darts": 3,
+     "home_remaining": 32,
+     "away_remaining": 257,
+     "checkout": false
+    },
+    {
+     "visit": 10,
+     "player_visit": 5,
+     "side": "away",
+     "score": 140,
+     "darts": 3,
+     "home_remaining": 32,
+     "away_remaining": 117,
+     "checkout": false
+    },
+    {
+     "visit": 11,
+     "player_visit": 6,
+     "side": "home",
+     "score": 32,
+     "darts": 1,
+     "home_remaining": 0,
+     "away_remaining": 117,
+     "checkout": true
+    }
+   ]
+  },
+  {
+   "set": 1,
+   "leg": 4,
+   "start_score": 501,
+   "complete": true,
+   "winner": "away",
+   "visits": [
+    {
+     "visit": 1,
+     "player_visit": 1,
+     "side": "away",
+     "score": 60,
+     "darts": 3,
+     "home_remaining": 501,
+     "away_remaining": 441,
+     "checkout": false
+    },
+    {
+     "visit": 2,
+     "player_visit": 1,
+     "side": "home",
+     "score": 85,
+     "darts": 3,
+     "home_remaining": 416,
+     "away_remaining": 441,
+     "checkout": false
+    },
+    {
+     "visit": 3,
+     "player_visit": 2,
+     "side": "away",
+     "score": 80,
+     "darts": 3,
+     "home_remaining": 416,
+     "away_remaining": 361,
+     "checkout": false
+    },
+    {
+     "visit": 4,
+     "player_visit": 2,
+     "side": "home",
+     "score": 55,
+     "darts": 3,
+     "home_remaining": 361,
+     "away_remaining": 361,
+     "checkout": false
+    },
+    {
+     "visit": 5,
+     "player_visit": 3,
+     "side": "away",
+     "score": 140,
+     "darts": 3,
+     "home_remaining": 361,
+     "away_remaining": 221,
+     "checkout": false
+    },
+    {
+     "visit": 6,
+     "player_visit": 3,
+     "side": "home",
+     "score": 49,
+     "darts": 3,
+     "home_remaining": 312,
+     "away_remaining": 221,
+     "checkout": false
+    },
+    {
+     "visit": 7,
+     "player_visit": 4,
+     "side": "away",
+     "score": 100,
+     "darts": 3,
+     "home_remaining": 312,
+     "away_remaining": 121,
+     "checkout": false
+    },
+    {
+     "visit": 8,
+     "player_visit": 4,
+     "side": "home",
+     "score": 134,
+     "darts": 3,
+     "home_remaining": 178,
+     "away_remaining": 121,
+     "checkout": false
+    },
+    {
+     "visit": 9,
+     "player_visit": 5,
+     "side": "away",
+     "score": 81,
+     "darts": 3,
+     "home_remaining": 178,
+     "away_remaining": 40,
+     "checkout": false
+    },
+    {
+     "visit": 10,
+     "player_visit": 5,
+     "side": "home",
+     "score": 132,
+     "darts": 3,
+     "home_remaining": 46,
+     "away_remaining": 40,
+     "checkout": false
+    },
+    {
+     "visit": 11,
+     "player_visit": 6,
+     "side": "away",
+     "score": 40,
+     "darts": 2,
+     "home_remaining": 46,
+     "away_remaining": 0,
+     "checkout": true
+    }
+   ]
+  },
+  {
+   "set": 1,
+   "leg": 5,
+   "start_score": 501,
+   "complete": true,
+   "winner": "home",
+   "visits": [
+    {
+     "visit": 1,
+     "player_visit": 1,
+     "side": "home",
+     "score": 59,
+     "darts": 3,
+     "home_remaining": 442,
+     "away_remaining": 501,
+     "checkout": false
+    },
+    {
+     "visit": 2,
+     "player_visit": 1,
+     "side": "away",
+     "score": 140,
+     "darts": 3,
+     "home_remaining": 442,
+     "away_remaining": 361,
+     "checkout": false
+    },
+    {
+     "visit": 3,
+     "player_visit": 2,
+     "side": "home",
+     "score": 140,
+     "darts": 3,
+     "home_remaining": 302,
+     "away_remaining": 361,
+     "checkout": false
+    },
+    {
+     "visit": 4,
+     "player_visit": 2,
+     "side": "away",
+     "score": 60,
+     "darts": 3,
+     "home_remaining": 302,
+     "away_remaining": 301,
+     "checkout": false
+    },
+    {
+     "visit": 5,
+     "player_visit": 3,
+     "side": "home",
+     "score": 100,
+     "darts": 3,
+     "home_remaining": 202,
+     "away_remaining": 301,
+     "checkout": false
+    },
+    {
+     "visit": 6,
+     "player_visit": 3,
+     "side": "away",
+     "score": 100,
+     "darts": 3,
+     "home_remaining": 202,
+     "away_remaining": 201,
+     "checkout": false
+    },
+    {
+     "visit": 7,
+     "player_visit": 4,
+     "side": "home",
+     "score": 145,
+     "darts": 3,
+     "home_remaining": 57,
+     "away_remaining": 201,
+     "checkout": false
+    },
+    {
+     "visit": 8,
+     "player_visit": 4,
+     "side": "away",
+     "score": 140,
+     "darts": 3,
+     "home_remaining": 57,
+     "away_remaining": 61,
+     "checkout": false
+    },
+    {
+     "visit": 9,
+     "player_visit": 5,
+     "side": "home",
+     "score": 57,
+     "darts": null,
+     "home_remaining": 0,
+     "away_remaining": 61,
+     "checkout": true
+    }
+   ]
+  },
+  {
+   "set": 2,
+   "leg": 1,
+   "start_score": 501,
+   "complete": true,
+   "winner": "home",
+   "visits": [
+    {
+     "visit": 1,
+     "player_visit": 1,
+     "side": "away",
+     "score": 40,
+     "darts": 3,
+     "home_remaining": 501,
+     "away_remaining": 461,
+     "checkout": false
+    },
+    {
+     "visit": 2,
+     "player_visit": 1,
+     "side": "home",
+     "score": 98,
+     "darts": 3,
+     "home_remaining": 403,
+     "away_remaining": 461,
+     "checkout": false
+    },
+    {
+     "visit": 3,
+     "player_visit": 2,
+     "side": "away",
+     "score": 85,
+     "darts": 3,
+     "home_remaining": 403,
+     "away_remaining": 376,
+     "checkout": false
+    },
+    {
+     "visit": 4,
+     "player_visit": 2,
+     "side": "home",
+     "score": 129,
+     "darts": 3,
+     "home_remaining": 274,
+     "away_remaining": 376,
+     "checkout": false
+    },
+    {
+     "visit": 5,
+     "player_visit": 3,
+     "side": "away",
+     "score": 140,
+     "darts": 3,
+     "home_remaining": 274,
+     "away_remaining": 236,
+     "checkout": false
+    },
+    {
+     "visit": 6,
+     "player_visit": 3,
+     "side": "home",
+     "score": 125,
+     "darts": 3,
+     "home_remaining": 149,
+     "away_remaining": 236,
+     "checkout": false
+    },
+    {
+     "visit": 7,
+     "player_visit": 4,
+     "side": "away",
+     "score": 42,
+     "darts": 3,
+     "home_remaining": 149,
+     "away_remaining": 194,
+     "checkout": false
+    },
+    {
+     "visit": 8,
+     "player_visit": 4,
+     "side": "home",
+     "score": 133,
+     "darts": 3,
+     "home_remaining": 16,
+     "away_remaining": 194,
+     "checkout": false
+    },
+    {
+     "visit": 9,
+     "player_visit": 5,
+     "side": "away",
+     "score": 100,
+     "darts": 3,
+     "home_remaining": 16,
+     "away_remaining": 94,
+     "checkout": false
+    },
+    {
+     "visit": 10,
+     "player_visit": 5,
+     "side": "home",
+     "score": 16,
+     "darts": 2,
+     "home_remaining": 0,
+     "away_remaining": 94,
+     "checkout": true
+    }
+   ]
+  },
+  {
+   "set": 2,
+   "leg": 2,
+   "start_score": 501,
+   "complete": true,
+   "winner": "away",
+   "visits": [
+    {
+     "visit": 1,
+     "player_visit": 1,
+     "side": "home",
+     "score": 57,
+     "darts": 3,
+     "home_remaining": 444,
+     "away_remaining": 501,
+     "checkout": false
+    },
+    {
+     "visit": 2,
+     "player_visit": 1,
+     "side": "away",
+     "score": 100,
+     "darts": 3,
+     "home_remaining": 444,
+     "away_remaining": 401,
+     "checkout": false
+    },
+    {
+     "visit": 3,
+     "player_visit": 2,
+     "side": "home",
+     "score": 57,
+     "darts": 3,
+     "home_remaining": 387,
+     "away_remaining": 401,
+     "checkout": false
+    },
+    {
+     "visit": 4,
+     "player_visit": 2,
+     "side": "away",
+     "score": 180,
+     "darts": 3,
+     "home_remaining": 387,
+     "away_remaining": 221,
+     "checkout": false
+    },
+    {
+     "visit": 5,
+     "player_visit": 3,
+     "side": "home",
+     "score": 59,
+     "darts": 3,
+     "home_remaining": 328,
+     "away_remaining": 221,
+     "checkout": false
+    },
+    {
+     "visit": 6,
+     "player_visit": 3,
+     "side": "away",
+     "score": 140,
+     "darts": 3,
+     "home_remaining": 328,
+     "away_remaining": 81,
+     "checkout": false
+    },
+    {
+     "visit": 7,
+     "player_visit": 4,
+     "side": "home",
+     "score": 83,
+     "darts": 3,
+     "home_remaining": 245,
+     "away_remaining": 81,
+     "checkout": false
+    },
+    {
+     "visit": 8,
+     "player_visit": 4,
+     "side": "away",
+     "score": 66,
+     "darts": 3,
+     "home_remaining": 245,
+     "away_remaining": 15,
+     "checkout": false
+    },
+    {
+     "visit": 9,
+     "player_visit": 5,
+     "side": "home",
+     "score": 57,
+     "darts": 3,
+     "home_remaining": 188,
+     "away_remaining": 15,
+     "checkout": false
+    },
+    {
+     "visit": 10,
+     "player_visit": 5,
+     "side": "away",
+     "score": 15,
+     "darts": null,
+     "home_remaining": 188,
+     "away_remaining": 0,
+     "checkout": true
+    }
+   ]
+  },
+  {
+   "set": 2,
+   "leg": 3,
+   "start_score": 501,
+   "complete": true,
+   "winner": "away",
+   "visits": [
+    {
+     "visit": 1,
+     "player_visit": 1,
+     "side": "away",
+     "score": 100,
+     "darts": 3,
+     "home_remaining": 501,
+     "away_remaining": 401,
+     "checkout": false
+    },
+    {
+     "visit": 2,
+     "player_visit": 1,
+     "side": "home",
+     "score": 40,
+     "darts": 3,
+     "home_remaining": 461,
+     "away_remaining": 401,
+     "checkout": false
+    },
+    {
+     "visit": 3,
+     "player_visit": 2,
+     "side": "away",
+     "score": 60,
+     "darts": 3,
+     "home_remaining": 461,
+     "away_remaining": 341,
+     "checkout": false
+    },
+    {
+     "visit": 4,
+     "player_visit": 2,
+     "side": "home",
+     "score": 58,
+     "darts": 3,
+     "home_remaining": 403,
+     "away_remaining": 341,
+     "checkout": false
+    },
+    {
+     "visit": 5,
+     "player_visit": 3,
+     "side": "away",
+     "score": 95,
+     "darts": 3,
+     "home_remaining": 403,
+     "away_remaining": 246,
+     "checkout": false
+    },
+    {
+     "visit": 6,
+     "player_visit": 3,
+     "side": "home",
+     "score": 134,
+     "darts": 3,
+     "home_remaining": 269,
+     "away_remaining": 246,
+     "checkout": false
+    },
+    {
+     "visit": 7,
+     "player_visit": 4,
+     "side": "away",
+     "score": 85,
+     "darts": 3,
+     "home_remaining": 269,
+     "away_remaining": 161,
+     "checkout": false
+    },
+    {
+     "visit": 8,
+     "player_visit": 4,
+     "side": "home",
+     "score": 133,
+     "darts": 3,
+     "home_remaining": 136,
+     "away_remaining": 161,
+     "checkout": false
+    },
+    {
+     "visit": 9,
+     "player_visit": 5,
+     "side": "away",
+     "score": 90,
+     "darts": 3,
+     "home_remaining": 136,
+     "away_remaining": 71,
+     "checkout": false
+    },
+    {
+     "visit": 10,
+     "player_visit": 5,
+     "side": "home",
+     "score": 128,
+     "darts": 3,
+     "home_remaining": 8,
+     "away_remaining": 71,
+     "checkout": false
+    },
+    {
+     "visit": 11,
+     "player_visit": 6,
+     "side": "away",
+     "score": 71,
+     "darts": 2,
+     "home_remaining": 8,
+     "away_remaining": 0,
+     "checkout": true
+    }
+   ]
+  },
+  {
+   "set": 2,
+   "leg": 4,
+   "start_score": 501,
+   "complete": true,
+   "winner": "home",
+   "visits": [
+    {
+     "visit": 1,
+     "player_visit": 1,
+     "side": "home",
+     "score": 137,
+     "darts": 3,
+     "home_remaining": 364,
+     "away_remaining": 501,
+     "checkout": false
+    },
+    {
+     "visit": 2,
+     "player_visit": 1,
+     "side": "away",
+     "score": 100,
+     "darts": 3,
+     "home_remaining": 364,
+     "away_remaining": 401,
+     "checkout": false
+    },
+    {
+     "visit": 3,
+     "player_visit": 2,
+     "side": "home",
+     "score": 39,
+     "darts": 3,
+     "home_remaining": 325,
+     "away_remaining": 401,
+     "checkout": false
+    },
+    {
+     "visit": 4,
+     "player_visit": 2,
+     "side": "away",
+     "score": 140,
+     "darts": 3,
+     "home_remaining": 325,
+     "away_remaining": 261,
+     "checkout": false
+    },
+    {
+     "visit": 5,
+     "player_visit": 3,
+     "side": "home",
+     "score": 96,
+     "darts": 3,
+     "home_remaining": 229,
+     "away_remaining": 261,
+     "checkout": false
+    },
+    {
+     "visit": 6,
+     "player_visit": 3,
+     "side": "away",
+     "score": 95,
+     "darts": 3,
+     "home_remaining": 229,
+     "away_remaining": 166,
+     "checkout": false
+    },
+    {
+     "visit": 7,
+     "player_visit": 4,
+     "side": "home",
+     "score": 139,
+     "darts": 3,
+     "home_remaining": 90,
+     "away_remaining": 166,
+     "checkout": false
+    },
+    {
+     "visit": 8,
+     "player_visit": 4,
+     "side": "away",
+     "score": 30,
+     "darts": 3,
+     "home_remaining": 90,
+     "away_remaining": 136,
+     "checkout": false
+    },
+    {
+     "visit": 9,
+     "player_visit": 5,
+     "side": "home",
+     "score": 70,
+     "darts": 3,
+     "home_remaining": 20,
+     "away_remaining": 136,
+     "checkout": false
+    },
+    {
+     "visit": 10,
+     "player_visit": 5,
+     "side": "away",
+     "score": 106,
+     "darts": 3,
+     "home_remaining": 20,
+     "away_remaining": 30,
+     "checkout": false
+    },
+    {
+     "visit": 11,
+     "player_visit": 6,
+     "side": "home",
+     "score": 20,
+     "darts": 1,
+     "home_remaining": 0,
+     "away_remaining": 30,
+     "checkout": true
+    }
+   ]
+  },
+  {
+   "set": 2,
+   "leg": 5,
+   "start_score": 501,
+   "complete": true,
+   "winner": "home",
+   "visits": [
+    {
+     "visit": 1,
+     "player_visit": 1,
+     "side": "away",
+     "score": 140,
+     "darts": 3,
+     "home_remaining": 501,
+     "away_remaining": 361,
+     "checkout": false
+    },
+    {
+     "visit": 2,
+     "player_visit": 1,
+     "side": "home",
+     "score": 134,
+     "darts": 3,
+     "home_remaining": 367,
+     "away_remaining": 361,
+     "checkout": false
+    },
+    {
+     "visit": 3,
+     "player_visit": 2,
+     "side": "away",
+     "score": 60,
+     "darts": 3,
+     "home_remaining": 367,
+     "away_remaining": 301,
+     "checkout": false
+    },
+    {
+     "visit": 4,
+     "player_visit": 2,
+     "side": "home",
+     "score": 134,
+     "darts": 3,
+     "home_remaining": 233,
+     "away_remaining": 301,
+     "checkout": false
+    },
+    {
+     "visit": 5,
+     "player_visit": 3,
+     "side": "away",
+     "score": 60,
+     "darts": 3,
+     "home_remaining": 233,
+     "away_remaining": 241,
+     "checkout": false
+    },
+    {
+     "visit": 6,
+     "player_visit": 3,
+     "side": "home",
+     "score": 84,
+     "darts": 3,
+     "home_remaining": 149,
+     "away_remaining": 241,
+     "checkout": false
+    },
+    {
+     "visit": 7,
+     "player_visit": 4,
+     "side": "away",
+     "score": 100,
+     "darts": 3,
+     "home_remaining": 149,
+     "away_remaining": 141,
+     "checkout": false
+    },
+    {
+     "visit": 8,
+     "player_visit": 4,
+     "side": "home",
+     "score": 149,
+     "darts": null,
+     "home_remaining": 0,
+     "away_remaining": 141,
+     "checkout": true
+    }
+   ]
+  },
+  {
+   "set": 3,
+   "leg": 1,
+   "start_score": 501,
+   "complete": true,
+   "winner": "home",
+   "visits": [
+    {
+     "visit": 1,
+     "player_visit": 1,
+     "side": "home",
+     "score": 40,
+     "darts": 3,
+     "home_remaining": 461,
+     "away_remaining": 501,
+     "checkout": false
+    },
+    {
+     "visit": 2,
+     "player_visit": 1,
+     "side": "away",
+     "score": 140,
+     "darts": 3,
+     "home_remaining": 461,
+     "away_remaining": 361,
+     "checkout": false
+    },
+    {
+     "visit": 3,
+     "player_visit": 2,
+     "side": "home",
+     "score": 58,
+     "darts": 3,
+     "home_remaining": 403,
+     "away_remaining": 361,
+     "checkout": false
+    },
+    {
+     "visit": 4,
+     "player_visit": 2,
+     "side": "away",
+     "score": 140,
+     "darts": 3,
+     "home_remaining": 403,
+     "away_remaining": 221,
+     "checkout": false
+    },
+    {
+     "visit": 5,
+     "player_visit": 3,
+     "side": "home",
+     "score": 136,
+     "darts": 3,
+     "home_remaining": 267,
+     "away_remaining": 221,
+     "checkout": false
+    },
+    {
+     "visit": 6,
+     "player_visit": 3,
+     "side": "away",
+     "score": 80,
+     "darts": 3,
+     "home_remaining": 267,
+     "away_remaining": 141,
+     "checkout": false
+    },
+    {
+     "visit": 7,
+     "player_visit": 4,
+     "side": "home",
+     "score": 82,
+     "darts": 3,
+     "home_remaining": 185,
+     "away_remaining": 141,
+     "checkout": false
+    },
+    {
+     "visit": 8,
+     "player_visit": 4,
+     "side": "away",
+     "score": 45,
+     "darts": 3,
+     "home_remaining": 185,
+     "away_remaining": 96,
+     "checkout": false
+    },
+    {
+     "visit": 9,
+     "player_visit": 5,
+     "side": "home",
+     "score": 145,
+     "darts": 3,
+     "home_remaining": 40,
+     "away_remaining": 96,
+     "checkout": false
+    },
+    {
+     "visit": 10,
+     "player_visit": 5,
+     "side": "away",
+     "score": 56,
+     "darts": 3,
+     "home_remaining": 40,
+     "away_remaining": 40,
+     "checkout": false
+    },
+    {
+     "visit": 11,
+     "player_visit": 6,
+     "side": "home",
+     "score": 40,
+     "darts": 1,
+     "home_remaining": 0,
+     "away_remaining": 40,
+     "checkout": true
+    }
+   ]
+  },
+  {
+   "set": 3,
+   "leg": 2,
+   "start_score": 501,
+   "complete": true,
+   "winner": "home",
+   "visits": [
+    {
+     "visit": 1,
+     "player_visit": 1,
+     "side": "away",
+     "score": 100,
+     "darts": 3,
+     "home_remaining": 501,
+     "away_remaining": 401,
+     "checkout": false
+    },
+    {
+     "visit": 2,
+     "player_visit": 1,
+     "side": "home",
+     "score": 180,
+     "darts": 3,
+     "home_remaining": 321,
+     "away_remaining": 401,
+     "checkout": false
+    },
+    {
+     "visit": 3,
+     "player_visit": 2,
+     "side": "away",
+     "score": 121,
+     "darts": 3,
+     "home_remaining": 321,
+     "away_remaining": 280,
+     "checkout": false
+    },
+    {
+     "visit": 4,
+     "player_visit": 2,
+     "side": "home",
+     "score": 59,
+     "darts": 3,
+     "home_remaining": 262,
+     "away_remaining": 280,
+     "checkout": false
+    },
+    {
+     "visit": 5,
+     "player_visit": 3,
+     "side": "away",
+     "score": 45,
+     "darts": 3,
+     "home_remaining": 262,
+     "away_remaining": 235,
+     "checkout": false
+    },
+    {
+     "visit": 6,
+     "player_visit": 3,
+     "side": "home",
+     "score": 102,
+     "darts": 3,
+     "home_remaining": 160,
+     "away_remaining": 235,
+     "checkout": false
+    },
+    {
+     "visit": 7,
+     "player_visit": 4,
+     "side": "away",
+     "score": 45,
+     "darts": 3,
+     "home_remaining": 160,
+     "away_remaining": 190,
+     "checkout": false
+    },
+    {
+     "visit": 8,
+     "player_visit": 4,
+     "side": "home",
+     "score": 160,
+     "darts": null,
+     "home_remaining": 0,
+     "away_remaining": 190,
+     "checkout": true
+    }
+   ]
+  },
+  {
+   "set": 3,
+   "leg": 3,
+   "start_score": 501,
+   "complete": true,
+   "winner": "home",
+   "visits": [
+    {
+     "visit": 1,
+     "player_visit": 1,
+     "side": "home",
+     "score": 81,
+     "darts": 3,
+     "home_remaining": 420,
+     "away_remaining": 501,
+     "checkout": false
+    },
+    {
+     "visit": 2,
+     "player_visit": 1,
+     "side": "away",
+     "score": 140,
+     "darts": 3,
+     "home_remaining": 420,
+     "away_remaining": 361,
+     "checkout": false
+    },
+    {
+     "visit": 3,
+     "player_visit": 2,
+     "side": "home",
+     "score": 81,
+     "darts": 3,
+     "home_remaining": 339,
+     "away_remaining": 361,
+     "checkout": false
+    },
+    {
+     "visit": 4,
+     "player_visit": 2,
+     "side": "away",
+     "score": 100,
+     "darts": 3,
+     "home_remaining": 339,
+     "away_remaining": 261,
+     "checkout": false
+    },
+    {
+     "visit": 5,
+     "player_visit": 3,
+     "side": "home",
+     "score": 171,
+     "darts": 3,
+     "home_remaining": 168,
+     "away_remaining": 261,
+     "checkout": false
+    },
+    {
+     "visit": 6,
+     "player_visit": 3,
+     "side": "away",
+     "score": 180,
+     "darts": 3,
+     "home_remaining": 168,
+     "away_remaining": 81,
+     "checkout": false
+    },
+    {
+     "visit": 7,
+     "player_visit": 4,
+     "side": "home",
+     "score": 128,
+     "darts": 3,
+     "home_remaining": 40,
+     "away_remaining": 81,
+     "checkout": false
+    },
+    {
+     "visit": 8,
+     "player_visit": 4,
+     "side": "away",
+     "score": 56,
+     "darts": 3,
+     "home_remaining": 40,
+     "away_remaining": 25,
+     "checkout": false
+    },
+    {
+     "visit": 9,
+     "player_visit": 5,
+     "side": "home",
+     "score": 40,
+     "darts": 1,
+     "home_remaining": 0,
+     "away_remaining": 25,
+     "checkout": true
+    }
+   ]
+  }
+ ],
+ "scoreboard": {
+  "home_score": 3,
+  "away_score": 0,
+  "status": 1,
+  "best_of_sets": 5,
+  "stats": {
+   "average_home": 96.19,
+   "average_away": 93.96,
+   "home_180s": 1,
+   "away_180s": 3,
+   "home_140_plus": 8,
+   "away_140_plus": 12,
+   "home_high_checkout": 160,
+   "away_high_checkout": 71
+  }
+ },
+ "live_diagnostic": {
+  "last_requested_at": "2026-12-18 21:48:06",
+  "last_completed_at": "2026-12-18 21:48:07",
+  "provider_status": 1,
+  "provider_updated_at": 1797630487,
+  "had_sets": true,
+  "had_throws": true,
+  "provider_visit_count": 129,
+  "checks": 361,
+  "error_count": 0,
+  "last_error": null
+ },
+ "visit_quality": {
+  "duplicates_excluded": 0,
+  "invalid_dart_counts": 5,
+  "duplicate_locations": [],
+  "invalid_dart_locations": [
+   {
+    "set": 1,
+    "leg": 1,
+    "visit": 11
+   },
+   {
+    "set": 1,
+    "leg": 5,
+    "visit": 9
+   },
+   {
+    "set": 2,
+    "leg": 2,
+    "visit": 10
+   },
+   {
+    "set": 2,
+    "leg": 5,
+    "visit": 8
+   },
+   {
+    "set": 3,
+    "leg": 2,
+    "visit": 8
+   }
+  ]
+ },
+ "wc39a_valid_sequence": true
+}

@@ -1,0 +1,84 @@
+# PDC Darts Live - dashboard examples.
+# Paste a view into a dashboard in YAML mode (Edit dashboard → ⋮ → Raw configuration editor).
+
+views:
+  # 1. Dedicated card (bundled with the integration, loaded automatically).
+  - title: Darts
+    path: darts
+    icon: mdi:bullseye-arrow
+    type: sections
+    sections:
+      - type: grid
+        cards:
+          - type: custom:pdc-darts-card
+            title: PDC Darts
+            show_stats: true
+            show_set_board: true
+            show_last_visits: true
+            show_photos: false        # needs the "Player photos" option of the integration
+            max_matches: 4
+            max_schedule: 5
+            max_results: 5
+            grid_options:
+              columns: full
+
+      # 2. Built-in cards only (no custom card).
+      - type: grid
+        cards:
+          - type: heading
+            heading: Live
+          - type: conditional
+            conditions:
+              - condition: state
+                entity: binary_sensor.pdc_darts_live
+                state: "on"
+            card:
+              type: markdown
+              content: >-
+                {% set m = states.sensor.pdc_darts_current_match %}
+                ### {{ m.attributes.competition }} · {{ m.attributes.round }}
+
+                | | {% if m.attributes.format == 'sets' %}Sets | {% endif %}Legs | Left |
+                |---|{% if m.attributes.format == 'sets' %}:-:|{% endif %}:-:|:-:|
+                | **{{ m.attributes.home.name }}** | {% if m.attributes.format == 'sets' %}{{ m.attributes.home_sets }} | {% endif %}{{ m.attributes.home_legs }} | {{ m.attributes.home_remaining if m.attributes.home_remaining is not none else '—' }} |
+                | **{{ m.attributes.away.name }}** | {% if m.attributes.format == 'sets' %}{{ m.attributes.away_sets }} | {% endif %}{{ m.attributes.away_legs }} | {{ m.attributes.away_remaining if m.attributes.away_remaining is not none else '—' }} |
+
+                {% if m.attributes.stats %}Averages: {{ m.attributes.stats.home.average or '—' }} / {{ m.attributes.stats.away.average or '—' }} · 180s: {{ m.attributes.stats.home['180s'] if m.attributes.stats.home['180s'] is not none else '—' }} / {{ m.attributes.stats.away['180s'] if m.attributes.stats.away['180s'] is not none else '—' }}{% endif %}
+          - type: conditional
+            conditions:
+              - condition: state
+                entity: binary_sensor.pdc_darts_live
+                state: "off"
+            card:
+              type: tile
+              entity: sensor.pdc_darts_next_match
+          - type: entities
+            title: Status
+            entities:
+              - binary_sensor.pdc_darts_live
+              - sensor.pdc_darts_live_matches
+              - sensor.pdc_darts_current_tournament
+              - sensor.pdc_darts_sets
+              - sensor.pdc_darts_legs
+              - sensor.pdc_darts_last_result
+              - binary_sensor.pdc_darts_api_available
+              - sensor.pdc_darts_api_status
+              - sensor.pdc_darts_last_update
+          - type: markdown
+            title: Today
+            content: >-
+              **Upcoming**
+
+              {% for m in state_attr('sensor.pdc_darts_today_schedule', 'matches') or [] %}
+              - {{ as_timestamp(m.start) | timestamp_custom('%H:%M') if m.start else '—' }} {{ m.home.name }} – {{ m.away.name }} ({{ m.round }})
+              {% else %}
+              - No more matches today
+              {% endfor %}
+
+              **Results**
+
+              {% for m in state_attr('sensor.pdc_darts_today_results', 'matches') or [] %}
+              - {{ m.home.name }} **{{ m.home_score }}–{{ m.away_score }}** {{ m.away.name }}
+              {% else %}
+              - No result yet
+              {% endfor %}

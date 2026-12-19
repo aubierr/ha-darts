@@ -1,0 +1,40 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and attach pdc_darts.zip
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: lovelace-card/package-lock.json
+      - name: Check versions match the tag
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          MANIFEST=$(jq -r .version custom_components/pdc_darts/manifest.json)
+          CARD=$(jq -r .version lovelace-card/package.json)
+          CONST=$(grep -oP 'VERSION: Final = "\K[^"]+' custom_components/pdc_darts/const.py)
+          echo "tag=$TAG manifest=$MANIFEST card=$CARD const=$CONST"
+          test "$TAG" = "$MANIFEST" && test "$TAG" = "$CARD" && test "$TAG" = "$CONST"
+      - name: Build card
+        working-directory: lovelace-card
+        run: npm ci && npm run build
+      - name: Zip integration
+        working-directory: custom_components/pdc_darts
+        run: zip -r "$GITHUB_WORKSPACE/pdc_darts.zip" . -x "__pycache__/*"
+      - name: Upload assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp lovelace-card/dist/pdc-darts-card.js .
+          gh release upload "$GITHUB_REF_NAME" pdc_darts.zip pdc-darts-card.js --clobber

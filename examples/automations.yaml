@@ -1,0 +1,120 @@
+# PDC Darts Live - automation examples (Home Assistant 2026.x syntax).
+# Copy into automations.yaml or recreate them in the automation editor.
+# Replace notify.mobile_app_phone with your own notify action.
+
+- id: pdc_darts_match_started
+  alias: "Darts - match started"
+  triggers:
+    - trigger: event
+      event_type: pdc_darts_match_started
+  actions:
+    - action: notify.mobile_app_phone
+      data:
+        title: "{{ trigger.event.data.competition }}"
+        message: >-
+          {{ trigger.event.data.home }} vs {{ trigger.event.data.away }} has started
+          ({{ trigger.event.data.round or '' }})
+
+- id: pdc_darts_180
+  alias: "Darts - 180"
+  triggers:
+    - trigger: event
+      event_type: pdc_darts_180
+  actions:
+    - action: notify.mobile_app_phone
+      data:
+        message: >-
+          🎯 180 by {{ trigger.event.data.player }}
+          ({{ trigger.event.data.count }} in the match)
+
+- id: pdc_darts_set_won
+  alias: "Darts - set won"
+  triggers:
+    - trigger: event
+      event_type: pdc_darts_set_won
+  actions:
+    - action: notify.mobile_app_phone
+      data:
+        message: >-
+          Set to {{ trigger.event.data.player }} -
+          {{ trigger.event.data.home }} {{ trigger.event.data.home_sets }}-{{ trigger.event.data.away_sets }}
+          {{ trigger.event.data.away }}
+
+- id: pdc_darts_leg_won_favourite
+  alias: "Darts - leg won by Luke Littler"
+  triggers:
+    - trigger: event
+      event_type: pdc_darts_leg_won
+      event_data:
+        player: Luke Littler
+  actions:
+    - action: light.turn_on
+      target:
+        entity_id: light.living_room
+      data:
+        flash: short
+
+- id: pdc_darts_match_ended
+  alias: "Darts - final result"
+  triggers:
+    - trigger: event
+      event_type: pdc_darts_match_ended
+  actions:
+    - action: notify.mobile_app_phone
+      data:
+        title: "{{ trigger.event.data.competition }} - {{ trigger.event.data.round or '' }}"
+        message: >-
+          {{ trigger.event.data.winner or 'Match over' }} wins
+          {{ trigger.event.data.home_score }}-{{ trigger.event.data.away_score }}
+
+- id: pdc_darts_favourite_won
+  alias: "Darts - favourite won"
+  triggers:
+    - trigger: event
+      event_type: pdc_darts_favorite_won
+  actions:
+    - action: tts.speak
+      target:
+        entity_id: tts.home_assistant_cloud
+      data:
+        media_player_entity_id: media_player.living_room
+        message: "{{ trigger.event.data.player }} won!"
+
+- id: pdc_darts_tv_on_when_live
+  alias: "Darts - turn the TV on when a followed match starts"
+  triggers:
+    - trigger: state
+      entity_id: binary_sensor.pdc_darts_live
+      from: "off"
+      to: "on"
+  conditions:
+    - condition: time
+      after: "18:00:00"
+  actions:
+    - action: media_player.turn_on
+      target:
+        entity_id: media_player.tv
+
+- id: pdc_darts_api_down
+  alias: "Darts - data provider unavailable"
+  triggers:
+    - trigger: event
+      event_type: pdc_darts_api_unavailable
+  actions:
+    - action: persistent_notification.create
+      data:
+        notification_id: pdc_darts_api
+        title: PDC Darts Live
+        message: >-
+          Data provider unavailable ({{ trigger.event.data.status }}).
+          Next try in {{ trigger.event.data.retry_in }} s.
+
+- id: pdc_darts_api_back
+  alias: "Darts - data provider restored"
+  triggers:
+    - trigger: event
+      event_type: pdc_darts_api_restored
+  actions:
+    - action: persistent_notification.dismiss
+      data:
+        notification_id: pdc_darts_api

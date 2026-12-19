@@ -1,0 +1,127 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "PDC Darts Live",
+        "description": "Follow PDC darts live scores with data from DartScores.co.uk (unofficial, undocumented endpoints). Competitions on today: {competitions}. Live matches now: {live}. Everything can be changed later in the options.",
+        "data": {
+          "competitions": "Competitions to follow",
+          "favorite_players": "Favourite players",
+          "only_favorites": "Only follow matches of favourite players"
+        },
+        "data_description": {
+          "competitions": "Leave empty to follow every competition. A value matches any competition whose name contains it (e.g. \"Players Championship\" matches \"Players Championship 34\"). You can type competitions that are not on today.",
+          "favorite_players": "Full player names as shown by the provider. Favourite matches are shown first and trigger the favourite win event.",
+          "only_favorites": "When enabled and favourites are set, other matches are ignored."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot reach DartScores.co.uk. Check the Internet connection and try again.",
+      "forbidden": "DartScores.co.uk refused access (HTTP 403). The integration does not bypass protections; try again later.",
+      "rate_limited": "Too many requests (HTTP 429). Try again in a few minutes.",
+      "invalid_response": "The provider returned an unexpected response. Its format may have changed."
+    },
+    "abort": {
+      "already_configured": "PDC Darts Live is already configured.",
+      "single_instance_allowed": "Only one PDC Darts Live entry is allowed."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "PDC Darts Live options",
+        "data": {
+          "competitions": "Competitions to follow",
+          "favorite_players": "Favourite players",
+          "only_favorites": "Only follow matches of favourite players",
+          "scan_interval_live": "Refresh interval during a live match",
+          "scan_interval_imminent": "Refresh interval when a match is about to start",
+          "scan_interval_idle": "Refresh interval on match days without a live match",
+          "scan_interval_offseason": "Refresh interval outside competitions",
+          "detailed_stats": "Detailed statistics (visit history)",
+          "fire_events": "Fire Home Assistant events",
+          "show_photos": "Expose player photo URLs",
+          "max_results": "Number of results kept",
+          "max_schedule": "Number of upcoming matches kept"
+        },
+        "data_description": {
+          "competitions": "Leave empty to follow every competition. A value matches any competition whose name contains it (e.g. \"Players Championship\" matches \"Players Championship 34\"). You can type competitions that are not on today.",
+          "favorite_players": "Full player names as shown by the provider. Favourite matches are shown first and trigger the favourite win event.",
+          "only_favorites": "When enabled and favourites are set, other matches are ignored.",
+          "scan_interval_live": "Seconds. Default 30. Keep it reasonable: the provider is a free service.",
+          "scan_interval_imminent": "Seconds. Default 60. Used from 20 minutes before a scheduled match.",
+          "scan_interval_idle": "Seconds. Default 300 (5 minutes).",
+          "scan_interval_offseason": "Seconds. Default 1800 (30 minutes).",
+          "detailed_stats": "Uses the match detail endpoint, only for live matches whose visits changed.",
+          "fire_events": "Match started/ended, score changed, leg/set won, 180, favourite win, API unavailable/restored.",
+          "show_photos": "Photos are hosted by a third party; check the rights before displaying them publicly."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "live_matches": {
+        "name": "Live matches"
+      },
+      "current_match": {
+        "name": "Current match"
+      },
+      "current_tournament": {
+        "name": "Current tournament"
+      },
+      "sets": {
+        "name": "Sets"
+      },
+      "legs": {
+        "name": "Legs"
+      },
+      "next_match": {
+        "name": "Next match"
+      },
+      "last_result": {
+        "name": "Last result"
+      },
+      "today_schedule": {
+        "name": "Today schedule"
+      },
+      "today_results": {
+        "name": "Today results"
+      },
+      "last_update": {
+        "name": "Last update"
+      },
+      "api_status": {
+        "name": "API status",
+        "state": {
+          "unknown": "Unknown",
+          "ok": "OK",
+          "delayed": "Data delayed",
+          "connection_error": "Connection error",
+          "timeout": "Timeout",
+          "invalid_response": "Invalid response",
+          "not_found": "Not found",
+          "http_error": "HTTP error",
+          "server_error": "Server error",
+          "forbidden": "Access refused",
+          "rate_limited": "Rate limited",
+          "error": "Error"
+        }
+      }
+    },
+    "binary_sensor": {
+      "live": {
+        "name": "Live"
+      },
+      "api_available": {
+        "name": "API available"
+      }
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Could not update PDC darts data ({status}): {error}"
+    }
+  }
+}

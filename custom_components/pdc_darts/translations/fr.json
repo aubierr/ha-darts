@@ -1,0 +1,127 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "PDC Darts Live",
+        "description": "Suivez les scores PDC en direct avec les données de DartScores.co.uk (endpoints non officiels et non documentés). Compétitions du jour : {competitions}. Matchs en direct : {live}. Tout est modifiable ensuite dans les options.",
+        "data": {
+          "competitions": "Compétitions suivies",
+          "favorite_players": "Joueurs favoris",
+          "only_favorites": "Suivre uniquement les matchs des joueurs favoris"
+        },
+        "data_description": {
+          "competitions": "Laisser vide pour suivre toutes les compétitions. Une valeur correspond à toute compétition dont le nom la contient (ex. « Players Championship » correspond à « Players Championship 34 »). Vous pouvez saisir des compétitions qui ne se jouent pas aujourd'hui.",
+          "favorite_players": "Noms complets des joueurs tels qu'affichés par le fournisseur. Leurs matchs sont affichés en premier et déclenchent l'événement de victoire d'un favori.",
+          "only_favorites": "Si activé et que des favoris sont définis, les autres matchs sont ignorés."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Impossible de joindre DartScores.co.uk. Vérifiez la connexion Internet puis réessayez.",
+      "forbidden": "DartScores.co.uk a refusé l'accès (HTTP 403). L'intégration ne contourne aucune protection ; réessayez plus tard.",
+      "rate_limited": "Trop de requêtes (HTTP 429). Réessayez dans quelques minutes.",
+      "invalid_response": "Le fournisseur a renvoyé une réponse inattendue. Son format a peut-être changé."
+    },
+    "abort": {
+      "already_configured": "PDC Darts Live est déjà configuré.",
+      "single_instance_allowed": "Une seule configuration PDC Darts Live est autorisée."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options PDC Darts Live",
+        "data": {
+          "competitions": "Compétitions suivies",
+          "favorite_players": "Joueurs favoris",
+          "only_favorites": "Suivre uniquement les matchs des joueurs favoris",
+          "scan_interval_live": "Fréquence d'actualisation pendant un match",
+          "scan_interval_imminent": "Fréquence d'actualisation avant un match imminent",
+          "scan_interval_idle": "Fréquence d'actualisation les jours de match sans match en cours",
+          "scan_interval_offseason": "Fréquence d'actualisation hors compétition",
+          "detailed_stats": "Statistiques détaillées (historique des volées)",
+          "fire_events": "Déclencher des événements Home Assistant",
+          "show_photos": "Exposer les URL des photos des joueurs",
+          "max_results": "Nombre de résultats conservés",
+          "max_schedule": "Nombre de prochains matchs conservés"
+        },
+        "data_description": {
+          "competitions": "Laisser vide pour suivre toutes les compétitions. Une valeur correspond à toute compétition dont le nom la contient (ex. « Players Championship » correspond à « Players Championship 34 »). Vous pouvez saisir des compétitions qui ne se jouent pas aujourd'hui.",
+          "favorite_players": "Noms complets des joueurs tels qu'affichés par le fournisseur. Leurs matchs sont affichés en premier et déclenchent l'événement de victoire d'un favori.",
+          "only_favorites": "Si activé et que des favoris sont définis, les autres matchs sont ignorés.",
+          "scan_interval_live": "Secondes. 30 par défaut. Restez raisonnable : le fournisseur est un service gratuit.",
+          "scan_interval_imminent": "Secondes. 60 par défaut. Utilisée à partir de 20 minutes avant un match programmé.",
+          "scan_interval_idle": "Secondes. 300 par défaut (5 minutes).",
+          "scan_interval_offseason": "Secondes. 1800 par défaut (30 minutes).",
+          "detailed_stats": "Utilise l'endpoint détaillé, uniquement pour les matchs en direct dont les volées ont changé.",
+          "fire_events": "Début/fin de match, changement de score, leg/set remporté, 180, victoire d'un favori, API indisponible/rétablie.",
+          "show_photos": "Les photos sont hébergées par un tiers ; vérifiez les droits avant de les afficher publiquement."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "live_matches": {
+        "name": "Matchs en direct"
+      },
+      "current_match": {
+        "name": "Match en cours"
+      },
+      "current_tournament": {
+        "name": "Tournoi en cours"
+      },
+      "sets": {
+        "name": "Sets"
+      },
+      "legs": {
+        "name": "Legs"
+      },
+      "next_match": {
+        "name": "Prochain match"
+      },
+      "last_result": {
+        "name": "Dernier résultat"
+      },
+      "today_schedule": {
+        "name": "Programme du jour"
+      },
+      "today_results": {
+        "name": "Résultats du jour"
+      },
+      "last_update": {
+        "name": "Dernière mise à jour"
+      },
+      "api_status": {
+        "name": "Statut de l'API",
+        "state": {
+          "unknown": "Inconnu",
+          "ok": "OK",
+          "delayed": "Données retardées",
+          "connection_error": "Erreur de connexion",
+          "timeout": "Délai dépassé",
+          "invalid_response": "Réponse invalide",
+          "not_found": "Introuvable",
+          "http_error": "Erreur HTTP",
+          "server_error": "Erreur serveur",
+          "forbidden": "Accès refusé",
+          "rate_limited": "Limite de requêtes atteinte",
+          "error": "Erreur"
+        }
+      }
+    },
+    "binary_sensor": {
+      "live": {
+        "name": "En direct"
+      },
+      "api_available": {
+        "name": "API disponible"
+      }
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Impossible de mettre à jour les données PDC ({status}) : {error}"
+    }
+  }
+}

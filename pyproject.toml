@@ -1,0 +1,70 @@
+[project]
+name = "ha-darts"
+version = "0.1.0"
+description = "Home Assistant integration for live PDC darts scores"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.14"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest-homeassistant-custom-component>=0.13.375",
+    "ruff>=0.17",
+    "mypy>=2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["ignore::DeprecationWarning:pytest_homeassistant_custom_component.*"]
+
+[tool.coverage.run]
+source = ["custom_components.pdc_darts"]
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+extend-exclude = ["lovelace-card", ".venv"]
+
+[tool.ruff.lint]
+select = [
+    "A", "ASYNC", "B", "BLE", "C4", "D", "E", "F", "FLY", "G", "I", "ICN", "LOG",
+    "N", "PERF", "PGH", "PIE", "PL", "PT", "PTH", "RET", "RSE", "RUF", "S", "SIM",
+    "SLF", "T20", "TC", "TID", "TRY", "UP", "W",
+]
+ignore = [
+    "D202", "D203", "D213", "D406", "D407",
+    "PLR0911", "PLR0912", "PLR0913", "PLR0915", "PLR2004",
+    "TRY003", "TRY300", "TC001", "TC002", "TC003",
+    "E501", "D401", "TID252", "PERF401", "PLR0917",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "SLF001", "D103", "PLR2004", "ARG001", "PT018"]
+
+[tool.ruff.lint.isort]
+force-sort-within-sections = true
+known-first-party = ["custom_components.pdc_darts"]
+combine-as-imports = true
+split-on-trailing-comma = false
+
+[tool.ruff.format]
+skip-magic-trailing-comma = true
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+warn_unreachable = false
+ignore_missing_imports = false
+explicit_package_bases = true
+exclude = ["^tests/", "^lovelace-card/", "^\\.venv/"]
+
+[[tool.mypy.overrides]]
+module = ["pytest_homeassistant_custom_component.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["homeassistant.*"]
+implicit_reexport = true

@@ -1,0 +1,131 @@
+# PDC Darts Live → AWTRIX NG (Ulanzi TC001) over MQTT.
+#
+# Optional: the integration works without it. Requirements: the MQTT
+# integration in Home Assistant and an AWTRIX NG clock connected to the same
+# broker. Install as a package:
+#   configuration.yaml →  homeassistant: { packages: !include_dir_named packages }
+#   copy this file to  <config>/packages/pdc_darts_awtrix.yaml
+#
+# Topics and keys follow the AWTRIX NG API (blueforcer.github.io/awtrix-ng,
+# reference "MQTT" and "Payload"):
+#   <prefix>/cmd/apps/pushed/<name>   create / update a pushed app (empty payload deletes it)
+#   <prefix>/cmd/notify               notification
+# AWTRIX NG rejects unknown keys (HTTP 422 / MQTT result), so do not add AWTRIX 3
+# keys such as "color", "duration", "lifetime" or "rainbow" here.
+#
+# Set your clock's MQTT prefix below (default: the device uid).
+
+script:
+  pdc_darts_awtrix_refresh:
+    alias: "Darts → AWTRIX NG: refresh apps"
+    mode: queued
+    max: 2
+    variables:
+      prefix: "awtrixNG"          # ← your AWTRIX NG MQTT prefix
+      icon: ""                    # ← optional icon id stored on the clock (/ICONS/<id>.gif)
+      live: "{{ is_state('binary_sensor.pdc_darts_live', 'on') }}"
+      m: "{{ states.sensor.pdc_darts_current_match.attributes if live else {} }}"
+    sequence:
+      - if: "{{ not live or m.get('home') is none }}"
+        then:
+          # No followed match live: remove the three apps.
+          - repeat:
+              for_each: [darts_match, darts_sets, darts_legs]
+              sequence:
+                - action: mqtt.publish
+                  data:
+                    topic: "{{ prefix }}/cmd/apps/pushed/{{ repeat.item }}"
+                    payload: ""
+          - stop: "No live match"
+      - variables:
+          home: "{{ m.home.name.split(' ')[-1] | upper }}"
+          away: "{{ m.away.name.split(' ')[-1] | upper }}"
+          short_home: "{{ home[:3] }}"
+          short_away: "{{ away[:3] }}"
+          base: >-
+            {{ {"durationMs": 8000, "lifetimeMs": 180000, "lifetimeExpiry": "mark"}
+               | combine({"icon": icon} if icon else {}) }}
+      # 1. Current match (scrolls when too long).
+      - action: mqtt.publish
+        data:
+          topic: "{{ prefix }}/cmd/apps/pushed/darts_match"
+          payload: >-
+            {{ base | combine({"text": [
+                 {"text": home ~ " ", "color": "#FFFFFF"},
+                 {"text": "v", "color": "#FFC107"},
+                 {"text": " " ~ away, "color": "#FFFFFF"}]}) | to_json }}
+      # 2. Sets score (sets format only, otherwise removed).
+      - action: mqtt.publish
+        data:
+          topic: "{{ prefix }}/cmd/apps/pushed/darts_sets"
+          payload: >-
+            {% if m.format == 'sets' and m.home_sets is not none and m.away_sets is not none %}
+            {{ base | combine({"text": [
+                 {"text": short_home ~ " ", "color": "#FFFFFF"},
+                 {"text": m.home_sets ~ "-" ~ m.away_sets, "color": "#FFC107"},
+                 {"text": " " ~ short_away, "color": "#FFFFFF"}],
+               "textAlign": "center"}) | to_json }}
+            {% endif %}
+      # 3. Legs score + points remaining (unknown values shown as "-").
+      - action: mqtt.publish
+        data:
+          topic: "{{ prefix }}/cmd/apps/pushed/darts_legs"
+          payload: >-
+            {% set hl = m.home_legs if m.home_legs is not none else '-' %}
+            {% set al = m.away_legs if m.away_legs is not none else '-' %}
+            {% set hr = m.home_remaining if m.home_remaining is not none else '-' %}
+            {% set ar = m.away_remaining if m.away_remaining is not none else '-' %}
+            {{ base | combine({"text": [
+                 {"text": "L " ~ hl ~ "-" ~ al, "color": "#4CAF50"},
+                 {"text": "  " ~ hr ~ "/" ~ ar, "color": "#03A9F4"}]}) | to_json }}
+
+automation:
+  - id: pdc_darts_awtrix_refresh
+    alias: "Darts → AWTRIX NG: follow the current match"
+    mode: restart
+    triggers:
+      # Fires on state AND attribute changes of the current match.
+      - trigger: state
+        entity_id: sensor.pdc_darts_current_match
+      - trigger: state
+        entity_id: binary_sensor.pdc_darts_live
+      - trigger: homeassistant
+        event: start
+    actions:
+      - action: script.pdc_darts_awtrix_refresh
+
+  - id: pdc_darts_awtrix_180
+    alias: "Darts → AWTRIX NG: 180 notification"
+    triggers:
+      - trigger: event
+        event_type: pdc_darts_180
+    variables:
+      prefix: "awtrixNG"
+    actions:
+      - action: mqtt.publish
+        data:
+          topic: "{{ prefix }}/cmd/notify"
+          payload: >-
+            {{ {"name": "darts180",
+                "text": "180! " ~ (trigger.event.data.player.split(' ')[-1] | upper),
+                "palette": "Rainbow", "textColor": "palette",
+                "durationMs": 6000, "stack": false} | to_json }}
+
+  - id: pdc_darts_awtrix_result
+    alias: "Darts → AWTRIX NG: final result"
+    triggers:
+      - trigger: event
+        event_type: pdc_darts_match_ended
+    variables:
+      prefix: "awtrixNG"
+      d: "{{ trigger.event.data }}"
+    actions:
+      - action: mqtt.publish
+        data:
+          topic: "{{ prefix }}/cmd/notify"
+          payload: >-
+            {{ {"name": "darts_result",
+                "text": [
+                  {"text": (d.winner or "END") | upper, "color": "#4CAF50"},
+                  {"text": "  " ~ d.home_score ~ "-" ~ d.away_score, "color": "#FFC107"}],
+                "durationMs": 12000, "stack": true} | to_json }}

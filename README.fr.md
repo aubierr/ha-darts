@@ -1,0 +1,208 @@
+# PDC Darts Live pour Home Assistant
+
+*[English version](README.md)*
+
+Suivez les fléchettes professionnelles (PDC) en direct dans Home Assistant :
+scores en sets et en legs, points restants, dernières volées, statistiques,
+programme et résultats du jour, événements pour vos automatisations, carte
+Lovelace dédiée et exemples AWTRIX NG.
+
+- Configuration 100 % graphique (config flow + options), aucun YAML.
+- Une seule requête partagée par toutes les entités, actualisation adaptative,
+  temporisation progressive en cas d'erreur.
+- Compatible avec les compétitions en sets (Championnat du monde…) et en legs
+  (Players Championship, European Tour, soirées de Premier League…).
+- Aucun abonnement, aucun compte, aucune clé d'API.
+
+> **Important - source des données.** Les données proviennent de deux
+> endpoints JSON *non documentés* de [DartScores.co.uk](https://dartscores.co.uk).
+> Ce n'est pas une API officielle : ils peuvent changer ou disparaître sans
+> préavis, et les conditions d'utilisation du site ne mentionnent pas leur
+> réutilisation (vérifié le 19 décembre 2026). Ce projet n'est affilié ni à
+> DartScores.co.uk ni à la PDC. Gardez des intervalles raisonnables, ne
+> redistribuez pas les données et contactez le propriétaire du site avant toute
+> utilisation publique ou commerciale. L'intégration ne contourne aucune
+> protection : un HTTP 403 ou 429 la fait patienter.
+
+## Installation
+
+Nécessite Home Assistant **2026.10** ou plus récent.
+
+### HACS (recommandé)
+
+1. HACS → ⋮ → *Dépôts personnalisés* → ajouter `https://github.com/aubierr/ha-darts`,
+   type **Intégration**.
+2. Installer **PDC Darts Live** puis redémarrer Home Assistant.
+3. *Paramètres → Appareils et services → Ajouter une intégration → PDC Darts Live*.
+
+### Installation manuelle
+
+1. Télécharger `pdc_darts.zip` depuis la dernière
+   [release](https://github.com/aubierr/ha-darts/releases) (ou copier
+   `custom_components/pdc_darts` depuis ce dépôt).
+2. Extraire dans `<config>/custom_components/pdc_darts/` de sorte que
+   `<config>/custom_components/pdc_darts/manifest.json` existe.
+3. Redémarrer Home Assistant puis ajouter l'intégration depuis l'interface.
+
+La carte Lovelace est fournie avec l'intégration, qui la sert et la charge
+automatiquement : rien d'autre à installer.
+
+## Configuration
+
+Lors de l'ajout, l'intégration interroge le fournisseur, liste les compétitions
+et joueurs du jour et vous laisse choisir quoi suivre. Tout est modifiable
+ensuite via *Configurer* (options) :
+
+| Option | Défaut | Description |
+|---|---|---|
+| Compétitions suivies | toutes | Une valeur correspond à toute compétition dont le nom la contient (`Players Championship` couvre `Players Championship 34`). On peut saisir des compétitions qui ne se jouent pas aujourd'hui. |
+| Joueurs favoris | aucun | Noms complets. Leurs matchs passent en premier et déclenchent `pdc_darts_favorite_won`. |
+| Uniquement les favoris | non | Ignore les autres matchs si des favoris sont définis. |
+| Intervalle en direct | 30 s | Pendant un match suivi en cours. |
+| Intervalle match imminent | 60 s | Dès 20 min avant un match programmé (et tant qu'il est en retard). |
+| Intervalle sans match en cours | 300 s | Jour de compétition, rien en direct. |
+| Intervalle hors compétition | 1800 s | Rien aujourd'hui. |
+| Statistiques détaillées | oui | Historique des volées via l'endpoint détaillé (seulement pour les matchs en direct dont les volées ont changé). |
+| Événements | oui | Déclenche des événements Home Assistant. |
+| Photos des joueurs | non | Expose les URL des photos (hébergées par un tiers : vérifiez les droits avant un affichage public). |
+| Résultats / prochains matchs conservés | 10 / 10 | Taille des listes en attributs. |
+
+## Entités
+
+Toutes les entités appartiennent à un appareil de service *PDC Darts*. Les
+identifiants sont stables et indépendants de la langue.
+
+| Entité | État | Attributs principaux |
+|---|---|---|
+| `sensor.pdc_darts_live_matches` | nombre de matchs suivis en direct | `matches` (tous les matchs en direct), `untracked_live`, `stale`, `provider_delayed` |
+| `sensor.pdc_darts_current_match` | `Joueur A vs Joueur B` du match prioritaire (favoris d'abord) | match complet : scores, `set_board`, points restants, dernières volées, `stats`, `visits` (12 dernières), `legs_history`, `next_thrower_estimate`, `other_live_matches` |
+| `sensor.pdc_darts_current_tournament` | compétition du match en cours / suivant / dernier | `round`, `event_url`, `competitions_today` |
+| `sensor.pdc_darts_sets` | `2-1` (matchs en sets uniquement) | `home_sets`, `away_sets`, `best_of_sets`, `sets_to_win`, `current_set`, `set_board` |
+| `sensor.pdc_darts_legs` | `3-2` (legs du set en cours, ou du match au format legs) | `scope` (`set`/`match`), `legs_to_win`, points restants, dernières volées |
+| `sensor.pdc_darts_next_match` | heure de début (horodatage) | joueurs, compétition, tour, format |
+| `sensor.pdc_darts_last_result` | `Joueur A 3-1 Joueur B` | match complet dont `winner` |
+| `sensor.pdc_darts_today_schedule` | nombre de matchs à venir | `matches` |
+| `sensor.pdc_darts_today_results` | nombre de résultats | `matches` |
+| `sensor.pdc_darts_last_update` | horodatage du fournisseur | `stale`, `provider_delayed`, `provider_version` |
+| `sensor.pdc_darts_api_status` | `ok`, `delayed`, `timeout`, `connection_error`, `server_error`, `forbidden`, `rate_limited`, `invalid_response`… | `consecutive_errors`, `last_error`, `retry_after`, `refresh_mode`, `refresh_interval` |
+| `binary_sensor.pdc_darts_live` | actif pendant un match suivi | `match_ids` |
+| `binary_sensor.pdc_darts_api_available` | connectivité | `status` |
+
+- Les matchs simultanés sont tous dans `sensor.pdc_darts_live_matches` →
+  `matches` ; aucune entité n'est créée par match, rien ne s'accumule.
+- Une donnée inconnue vaut `null` / *inconnu*, jamais `0`.
+- « Aucun match en cours » (`binary_sensor.pdc_darts_live` éteint, API
+  disponible) est distinct d'un « problème d'API »
+  (`binary_sensor.pdc_darts_api_available` éteint).
+- Les attributs volumineux ou très changeants sont exclus du Recorder. Pour
+  alléger encore la base :
+
+  ```yaml
+  recorder:
+    exclude:
+      entity_globs:
+        - sensor.pdc_darts_current_match
+        - sensor.pdc_darts_live_matches
+  ```
+
+## Événements
+
+Chaque événement contient : `match_id`, `competition`, `round`, `format`,
+`status`, `home`, `away`, `home_score`, `away_score`, `home_sets`, `away_sets`,
+`home_legs`, `away_legs`, `best_of_sets`, `best_of_legs`.
+
+| Événement | Données supplémentaires |
+|---|---|
+| `pdc_darts_match_started` | - |
+| `pdc_darts_match_ended` | `winner`, `winner_side`, `loser` |
+| `pdc_darts_score_changed` | - (émis avec un leg/set remporté) |
+| `pdc_darts_leg_won` | `side`, `player`, `set` (null au format legs), `leg`, `legs_won` |
+| `pdc_darts_set_won` | `side`, `player`, `sets_won` |
+| `pdc_darts_180` | `side`, `player`, `count` (nombre de 180 du joueur dans le match) |
+| `pdc_darts_favorite_won` | comme `match_ended` + `player` |
+| `pdc_darts_api_unavailable` | `provider`, `status`, `error`, `retry_in` |
+| `pdc_darts_api_restored` | `provider`, `last_error` |
+
+Pas de doublon après un redémarrage, un rechargement ou une reconnexion : le
+dernier état connu de chaque match suivi est enregistré, seules les
+progressions déclenchent un événement, et les corrections du fournisseur
+(score qui recule) sont silencieuses. Une première installation ne déclenche
+rien pour les matchs déjà commencés.
+
+Exemples : [examples/automations.yaml](examples/automations.yaml).
+
+## Carte Lovelace
+
+```yaml
+type: custom:pdc-darts-card
+title: PDC Darts
+```
+
+La carte dispose d'un éditeur graphique et respecte les thèmes clairs et
+sombres. Voir [examples/dashboard.yaml](examples/dashboard.yaml) et
+[lovelace-card/README.md](lovelace-card/README.md).
+
+## AWTRIX NG
+
+Facultatif. Exemples pour un Ulanzi TC001 sous AWTRIX NG (MQTT) : match en
+cours, sets, legs, notification de 180, résultat final. Voir
+[docs/fr/awtrix.md](docs/fr/awtrix.md).
+
+## Actualisation et erreurs
+
+- Un seul coordinateur effectue toutes les requêtes.
+- L'intervalle dépend de la situation (direct / imminent / sans match /
+  hors compétition) et ne dépasse jamais le début du prochain match.
+- L'endpoint détaillé n'est appelé que pour les matchs suivis en direct dont le
+  nombre de volées a changé, 4 au maximum par cycle.
+- Erreurs : temporisation exponentielle (jusqu'à 30 min), respect de
+  `Retry-After`, au moins 30 min après un 403. Les dernières données valides
+  sont conservées 10 minutes (marquées `stale`), puis les entités deviennent
+  indisponibles, sauf les entités d'état de l'API.
+
+## Limites
+
+- **Joueur au lancer :** non publié par le fournisseur.
+  `next_thrower_estimate` est une estimation (adversaire de la dernière volée),
+  non fournie quand le fournisseur signale des volées en retard.
+- **Compétitions :** le fournisseur n'expose actuellement que la série `pdc` ;
+  les compétitions sont détectées dans les données. Une compétition absente
+  chez le fournisseur ne peut pas être suivie.
+- **Format legs :** structure vérifiée sur des données détaillées réelles de
+  Players Championship ; aucun match au format legs n'était en direct pendant
+  le développement, le flux en direct de ce format a donc été reproduit à
+  partir de la structure observée.
+- **Programme :** uniquement celui du jour (journée britannique).
+- **% de checkout :** disponible dans le flux en direct uniquement.
+- **Photos :** hébergées par un tiers, droits inconnus, désactivées par défaut.
+
+## Dépannage
+
+| Symptôme | À vérifier |
+|---|---|
+| L'ajout échoue (*connexion impossible*) | Internet / DNS depuis Home Assistant ; ouvrir `https://dartscores.co.uk/api/live.php` depuis l'hôte. |
+| `api_status` = `forbidden` | Accès refusé par le fournisseur. L'intégration attend ≥ 30 min. Augmentez les intervalles ; ne tentez pas de contourner. |
+| `api_status` = `rate_limited` | Trop de requêtes : augmentez les intervalles. |
+| `api_status` = `invalid_response` | Le format a probablement changé : ouvrez un ticket avec les diagnostics. |
+| Bandeau « retardées » / « obsolètes » | Données du fournisseur en retard ; rien à faire. |
+| Compétition absente | Option *Compétitions suivies* (vide = toutes) et présence sur DartScores. |
+| Pas d'événement | Option *Événements* activée ; match suivi ; rien au premier cycle après installation. |
+
+Téléchargez les diagnostics depuis la page de l'intégration (les favoris sont
+masqués) et activez les journaux de débogage :
+
+```yaml
+logger:
+  logs:
+    custom_components.pdc_darts: debug
+```
+
+## Développement et publication
+
+Voir la section *Development* du [README anglais](README.md#development) et
+[docs/fr/release.md](docs/fr/release.md).
+
+## Licence
+
+MIT pour le code original de ce dépôt ([LICENSE](LICENSE)). Aucun droit n'est
+revendiqué sur les données, noms ou photos fournis par des tiers.

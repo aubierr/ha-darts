@@ -1,14 +1,24 @@
 {
   "domain": "pdc_darts",
   "name": "PDC Darts Live",
-  "after_dependencies": ["frontend", "http"],
-  "codeowners": ["@aubierr"],
+  "after_dependencies": [
+    "frontend",
+    "http"
+  ],
+  "categories": [
+    "news_social_media"
+  ],
+  "codeowners": [
+    "@aubierr"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/aubierr/ha-darts",
   "integration_type": "service",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/aubierr/ha-darts/issues",
-  "loggers": ["custom_components.pdc_darts"],
+  "loggers": [
+    "custom_components.pdc_darts"
+  ],
   "requirements": [],
   "single_config_entry": true,
   "version": "0.1.0"

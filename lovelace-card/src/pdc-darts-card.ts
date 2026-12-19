@@ -211,7 +211,10 @@ export class PdcDartsCard extends LitElement {
     return html`
       <ha-card>
         <div class="header">
-          <div class="title">${c.title ?? "PDC Darts"}</div>
+          <div class="title">
+            <span class="logo"><ha-icon icon="mdi:bullseye-arrow"></ha-icon></span>
+            ${c.title ?? "PDC Darts"}
+          </div>
           ${matches.length
             ? html`<span class="live-badge"><span class="dot"></span>${this._t("live")}</span>`
             : nothing}
@@ -274,21 +277,27 @@ export class PdcDartsCard extends LitElement {
       >
         <div class="meta">
           <span class="competition">${m.competition}</span>
-          ${m.round ? html`<span>· ${m.round}</span>` : nothing}
-          ${formatText ? html`<span>· ${formatText}</span>` : nothing}
+          ${m.round ? html`<span class="tag">${m.round}</span>` : nothing}
+          ${formatText ? html`<span class="tag ghost">${formatText}</span>` : nothing}
         </div>
         <div class="board ${isSets ? "sets" : "legs"}">
-          <div class="head"></div>
-          <div class="head name"></div>
-          ${isSets ? html`<div class="head">${this._t("sets")}</div>` : nothing}
-          <div class="head">${this._t("legs")}</div>
-          <div class="head">${this._t("remaining")}</div>
+          <div class="row head-row">
+            <div></div>
+            <div></div>
+            ${isSets ? html`<div class="head">${this._t("sets")}</div>` : nothing}
+            <div class="head">${this._t("legs")}</div>
+            <div class="head">${this._t("remaining")}</div>
+          </div>
           ${this._playerRow(m, "home", thrower)} ${this._playerRow(m, "away", thrower)}
         </div>
-        <div class="sub">
-          ${progress ? html`<span>${progress}</span>` : nothing}
-          ${m.visits_behind ? html`<span class="warn-text">${this._t("visits_behind")}</span>` : nothing}
-        </div>
+        ${progress || m.visits_behind
+          ? html`<div class="sub">
+              ${progress ? html`<span class="progress">${progress}</span>` : nothing}
+              ${m.visits_behind
+                ? html`<span class="warn-text">${this._t("visits_behind")}</span>`
+                : nothing}
+            </div>`
+          : nothing}
         ${c.show_set_board && isSets && m.set_board?.length ? this._setBoard(m) : nothing}
         ${c.show_last_visits && m.visits?.length ? this._visits(m) : nothing}
         ${c.show_stats && m.stats ? this._stats(m.stats.home, m.stats.away) : nothing}
@@ -304,7 +313,14 @@ export class PdcDartsCard extends LitElement {
     const remaining = side === "home" ? m.home_remaining : m.away_remaining;
     const last = side === "home" ? m.home_last_visit : m.away_last_visit;
     const photo = this._config!.show_photos ? p.photo : null;
-    return html`
+    const classes = [
+      "row",
+      "player-row",
+      thrower === side ? "throwing" : "",
+      m.winner_side === side ? "won" : "",
+      m.winner_side && m.winner_side !== side ? "lost" : "",
+    ].join(" ");
+    return html`<div class=${classes}>
       <div class="avatar">
         ${photo
           ? html`<img src=${photo} alt="" loading="lazy" referrerpolicy="no-referrer" />`
@@ -323,10 +339,10 @@ export class PdcDartsCard extends LitElement {
             .join(" · ")}
         </span>
       </div>
-      ${isSets ? html`<div class="num big">${fmt(sets)}</div>` : nothing}
-      <div class="num ${isSets ? "" : "big"}">${fmt(legs)}</div>
-      <div class="num remaining">${fmt(remaining)}</div>
-    `;
+      ${isSets ? html`<div class="num big"><span>${fmt(sets)}</span></div>` : nothing}
+      <div class="num ${isSets ? "" : "big"}"><span>${fmt(legs)}</span></div>
+      <div class="num remaining"><span>${fmt(remaining)}</span></div>
+    </div>`;
   }
 
   private _setBoard(m: MatchAttr): TemplateResult {
@@ -384,15 +400,19 @@ export class PdcDartsCard extends LitElement {
     return html`
       <details class="stats" open>
         <summary>${this._t("stats")}</summary>
-        <table>
-          ${visible.map(
-            ([label, key, digits]) => html`<tr>
-              <td class="num">${fmt(home[key], digits)}</td>
-              <td class="label">${this._t(label)}</td>
-              <td class="num">${fmt(away[key], digits)}</td>
-            </tr>`,
-          )}
-        </table>
+        <div class="stat-list">
+          ${visible.map(([label, key, digits]) => {
+            const h = home[key] ?? 0;
+            const a = away[key] ?? 0;
+            const share = h + a > 0 ? (h / (h + a)) * 100 : 50;
+            return html`<div class="stat">
+              <span class="v ${h > a ? "lead" : ""}">${fmt(home[key], digits)}</span>
+              <span class="label">${this._t(label)}</span>
+              <span class="v ${a > h ? "lead" : ""}">${fmt(away[key], digits)}</span>
+              <div class="bar" style="--share:${share}%"><i></i><i></i></div>
+            </div>`;
+          })}
+        </div>
       </details>
     `;
   }
@@ -455,45 +475,71 @@ export class PdcDartsCard extends LitElement {
       --pdc-live: var(--error-color, #db4437);
       --pdc-win: var(--success-color, #43a047);
       --pdc-muted: var(--secondary-text-color, #727272);
-      --pdc-line: var(--divider-color, rgba(127, 127, 127, 0.25));
-      --pdc-soft: var(--secondary-background-color, rgba(127, 127, 127, 0.08));
+      --pdc-line: color-mix(in srgb, var(--primary-text-color, #000) 10%, transparent);
+      --pdc-soft: color-mix(in srgb, var(--primary-text-color, #000) 5%, transparent);
       --pdc-fav: var(--warning-color, #ffa600);
+      --pdc-gold: #f5b301;
+      --pdc-radius: 14px;
     }
     ha-card {
-      padding: 12px 16px 16px;
+      padding: 16px;
       container-type: inline-size;
+      overflow: hidden;
     }
     .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 12px;
     }
     .title {
-      font-size: 1.25em;
-      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.2em;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      color: #fff;
+      background: linear-gradient(135deg, #e53935, #8e24aa);
+      box-shadow: 0 4px 12px color-mix(in srgb, #e53935 35%, transparent);
+      --mdc-icon-size: 20px;
     }
     .live-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
       color: var(--pdc-live);
-      font-weight: 600;
-      font-size: 0.85em;
+      background: color-mix(in srgb, var(--pdc-live) 14%, transparent);
+      font-weight: 700;
+      font-size: 0.75em;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.08em;
     }
     .dot {
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--pdc-live);
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--pdc-live) 60%, transparent);
       animation: pulse 1.6s infinite;
     }
     @keyframes pulse {
-      50% {
-        opacity: 0.3;
+      70% {
+        box-shadow: 0 0 0 7px transparent;
+      }
+      100% {
+        box-shadow: 0 0 0 0 transparent;
       }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -502,26 +548,38 @@ export class PdcDartsCard extends LitElement {
       }
     }
     .notice {
-      border-radius: 8px;
-      padding: 6px 10px;
-      margin: 6px 0;
-      font-size: 0.9em;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin: 8px 0;
+      font-size: 0.88em;
     }
     .notice.warning {
-      background: color-mix(in srgb, var(--warning-color, #ffa600) 18%, transparent);
+      background: color-mix(in srgb, var(--warning-color, #ffa600) 16%, transparent);
+      border-left: 3px solid var(--warning-color, #ffa600);
     }
     .notice.error {
-      background: color-mix(in srgb, var(--error-color, #db4437) 18%, transparent);
+      background: color-mix(in srgb, var(--error-color, #db4437) 16%, transparent);
+      border-left: 3px solid var(--error-color, #db4437);
     }
     .match {
+      position: relative;
+      border-radius: var(--pdc-radius);
+      padding: 12px;
+      margin: 12px 0;
+      background: linear-gradient(
+        160deg,
+        color-mix(in srgb, var(--pdc-accent) 9%, transparent),
+        var(--pdc-soft) 60%
+      );
       border: 1px solid var(--pdc-line);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin: 10px 0;
     }
     .match.favorite {
-      border-color: var(--pdc-fav);
-      box-shadow: inset 3px 0 0 var(--pdc-fav);
+      border-color: color-mix(in srgb, var(--pdc-fav) 70%, transparent);
+      background: linear-gradient(
+        160deg,
+        color-mix(in srgb, var(--pdc-fav) 14%, transparent),
+        var(--pdc-soft) 60%
+      );
     }
     .fav {
       color: var(--pdc-fav);
@@ -531,57 +589,112 @@ export class PdcDartsCard extends LitElement {
     .meta {
       display: flex;
       flex-wrap: wrap;
-      gap: 4px;
+      align-items: center;
+      gap: 6px;
       color: var(--pdc-muted);
-      font-size: 0.85em;
-      margin-bottom: 6px;
+      font-size: 0.78em;
+      margin-bottom: 10px;
     }
     .competition {
       color: var(--primary-text-color);
-      font-weight: 500;
+      font-weight: 600;
+      font-size: 1.1em;
+      margin-right: 2px;
+    }
+    .tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--pdc-accent) 16%, transparent);
+      color: var(--pdc-accent);
+      font-weight: 600;
+    }
+    .tag.ghost {
+      background: var(--pdc-soft);
+      color: var(--pdc-muted);
     }
     .board {
-      display: grid;
-      align-items: center;
-      column-gap: 10px;
-      row-gap: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      --cols: 44px 1fr 52px 56px;
     }
     .board.sets {
-      grid-template-columns: 40px 1fr 48px 48px 56px;
+      --cols: 44px 1fr 48px 48px 56px;
     }
-    .board.legs {
-      grid-template-columns: 40px 1fr 56px 56px;
+    .row {
+      display: grid;
+      grid-template-columns: var(--cols);
+      align-items: center;
+      column-gap: 10px;
+    }
+    .board.sets .head-row,
+    .board.legs .head-row {
+      padding: 0 8px;
     }
     .head {
-      font-size: 0.75em;
+      font-size: 0.68em;
+      font-weight: 600;
       color: var(--pdc-muted);
       text-align: center;
       text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .player-row {
+      padding: 8px;
+      border-radius: 12px;
+      background: var(--card-background-color, var(--ha-card-background, #fff));
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+      border-left: 3px solid transparent;
+      transition:
+        border-color 0.3s,
+        background 0.3s;
+    }
+    .player-row.throwing {
+      border-left-color: var(--pdc-accent);
+      background: color-mix(
+        in srgb,
+        var(--pdc-accent) 8%,
+        var(--card-background-color, var(--ha-card-background, #fff))
+      );
+    }
+    .player-row.won {
+      border-left-color: var(--pdc-win);
+    }
+    .player-row.lost {
+      opacity: 0.7;
     }
     .avatar {
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       overflow: hidden;
-      background: var(--pdc-soft);
+      background: linear-gradient(135deg, var(--pdc-soft), var(--pdc-line));
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--pdc-muted);
+      box-shadow: 0 0 0 2px var(--card-background-color, #fff), 0 0 0 3px var(--pdc-line);
+    }
+    .throwing .avatar {
+      box-shadow:
+        0 0 0 2px var(--card-background-color, #fff),
+        0 0 0 4px var(--pdc-accent);
     }
     .avatar img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      object-position: top;
     }
     .name {
       display: flex;
       flex-direction: column;
       min-width: 0;
+      gap: 2px;
     }
     .player {
-      font-weight: 500;
+      font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -589,39 +702,75 @@ export class PdcDartsCard extends LitElement {
     .player.winner,
     .winner {
       color: var(--pdc-win);
-      font-weight: 600;
+      font-weight: 700;
     }
     .throw {
       color: var(--pdc-accent);
-      font-size: 0.8em;
-      margin-left: 4px;
+      font-size: 0.7em;
+      margin-left: 6px;
+      vertical-align: middle;
+      animation: blink 1.4s ease-in-out infinite;
+    }
+    @keyframes blink {
+      50% {
+        opacity: 0.35;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .throw {
+        animation: none;
+      }
     }
     .detail {
       color: var(--pdc-muted);
-      font-size: 0.8em;
+      font-size: 0.78em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .num {
-      text-align: center;
+      display: flex;
+      justify-content: center;
       font-variant-numeric: tabular-nums;
-      font-size: 1.1em;
-    }
-    .num.big {
-      font-size: 1.6em;
-      font-weight: 700;
-    }
-    .num.remaining {
-      color: var(--pdc-accent);
+      font-size: 1.05em;
       font-weight: 600;
+    }
+    .num.big span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 40px;
+      height: 40px;
+      padding: 0 4px;
+      box-sizing: border-box;
+      border-radius: 10px;
+      font-size: 1.45em;
+      font-weight: 800;
+      background: var(--primary-text-color, #212121);
+      color: var(--card-background-color, #fff);
+    }
+    .won .num.big span {
+      background: var(--pdc-win);
+      color: #fff;
+    }
+    .num.remaining span {
+      padding: 3px 8px;
+      border-radius: 8px;
+      color: var(--pdc-accent);
+      background: color-mix(in srgb, var(--pdc-accent) 14%, transparent);
+      font-weight: 700;
     }
     .sub {
       display: flex;
+      flex-wrap: wrap;
       gap: 10px;
       color: var(--pdc-muted);
-      font-size: 0.8em;
-      margin-top: 6px;
+      font-size: 0.78em;
+      margin-top: 8px;
+      padding: 0 4px;
+    }
+    .progress {
+      font-weight: 600;
     }
     .warn-text {
       color: var(--warning-color, #ffa600);
@@ -632,18 +781,26 @@ export class PdcDartsCard extends LitElement {
       font-variant-numeric: tabular-nums;
     }
     .setboard {
-      margin-top: 8px;
-      font-size: 0.85em;
+      margin-top: 10px;
+      font-size: 0.82em;
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--pdc-soft);
     }
     .setboard th {
       color: var(--pdc-muted);
-      font-weight: 400;
+      font-weight: 600;
+      font-size: 0.85em;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
     }
     .setboard td,
     .setboard th {
       text-align: center;
-      padding: 2px 4px;
-      border-bottom: 1px solid var(--pdc-line);
+      padding: 4px 6px;
+    }
+    .setboard tr + tr td {
+      border-top: 1px solid var(--pdc-line);
     }
     .setboard td.who {
       text-align: left;
@@ -653,108 +810,180 @@ export class PdcDartsCard extends LitElement {
       text-overflow: ellipsis;
     }
     .setboard td.won {
-      font-weight: 700;
+      font-weight: 800;
       color: var(--pdc-win);
     }
     .visits {
       display: flex;
       flex-wrap: wrap;
-      gap: 4px;
-      margin-top: 8px;
+      gap: 6px;
+      margin-top: 10px;
     }
     .chip {
-      font-size: 0.8em;
-      padding: 2px 8px;
-      border-radius: 10px;
-      background: var(--pdc-soft);
+      font-size: 0.78em;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--card-background-color, #fff);
+      border: 1px solid var(--pdc-line);
       font-variant-numeric: tabular-nums;
     }
+    .chip.home {
+      border-bottom: 2px solid var(--pdc-accent);
+    }
     .chip.away {
-      outline: 1px dashed var(--pdc-line);
+      border-bottom: 2px solid var(--pdc-muted);
     }
     .chip.max {
-      background: var(--pdc-live);
-      color: var(--text-primary-color, #fff);
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--pdc-gold), #e53935);
+      color: #fff;
+      box-shadow: 0 2px 8px color-mix(in srgb, #e53935 40%, transparent);
     }
     .chip.checkout {
+      border-color: transparent;
       background: var(--pdc-win);
-      color: var(--text-primary-color, #fff);
+      color: #fff;
     }
     .stats {
-      margin-top: 8px;
+      margin-top: 10px;
     }
     .stats summary {
       cursor: pointer;
       color: var(--pdc-muted);
-      font-size: 0.85em;
+      font-size: 0.72em;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
     }
-    .stats td {
-      padding: 3px 4px;
-      border-bottom: 1px solid var(--pdc-line);
+    .stat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
-    .stats td.label {
+    .stat {
+      display: grid;
+      grid-template-columns: 4em 1fr 4em;
+      align-items: center;
+      row-gap: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+    .stat .v {
+      font-weight: 600;
+      color: var(--pdc-muted);
+    }
+    .stat .v:last-of-type {
+      text-align: right;
+    }
+    .stat .v.lead {
+      color: var(--primary-text-color);
+      font-weight: 800;
+    }
+    .stat .label {
       text-align: center;
       color: var(--pdc-muted);
-      font-size: 0.85em;
+      font-size: 0.8em;
+    }
+    .bar {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 3px;
+      height: 5px;
+    }
+    .bar i {
+      border-radius: 999px;
+    }
+    .bar i:first-child {
+      flex: 0 0 calc(var(--share) - 1.5px);
+      background: var(--pdc-accent);
+    }
+    .bar i:last-child {
+      flex: 1;
+      background: color-mix(in srgb, var(--pdc-muted) 45%, transparent);
     }
     .section-title {
-      margin: 14px 0 4px;
-      font-weight: 500;
+      margin: 18px 0 6px;
+      font-weight: 700;
       color: var(--pdc-muted);
       text-transform: uppercase;
-      font-size: 0.8em;
-      letter-spacing: 0.05em;
+      font-size: 0.72em;
+      letter-spacing: 0.1em;
     }
     .list {
       list-style: none;
       margin: 0;
       padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
     .list li {
       display: flex;
-      align-items: baseline;
-      gap: 8px;
-      padding: 5px 0;
-      border-bottom: 1px solid var(--pdc-line);
-    }
-    .list li:last-child {
-      border-bottom: none;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--pdc-soft);
     }
     .time {
       font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 0.85em;
       color: var(--pdc-accent);
+      background: color-mix(in srgb, var(--pdc-accent) 14%, transparent);
+      padding: 2px 8px;
+      border-radius: 8px;
       min-width: 3.2em;
+      text-align: center;
     }
     .players {
       flex: 1;
       min-width: 0;
     }
     .score {
+      display: inline-block;
       margin: 0 6px;
+      padding: 1px 8px;
+      border-radius: 8px;
       font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      background: var(--primary-text-color, #212121);
+      color: var(--card-background-color, #fff);
     }
     .small {
-      font-size: 0.8em;
+      font-size: 0.78em;
       color: var(--pdc-muted);
     }
     .empty {
       color: var(--pdc-muted);
-      padding: 8px 0;
+      padding: 14px;
+      text-align: center;
+      border-radius: 10px;
+      background: var(--pdc-soft);
+    }
+    .empty.small {
+      padding: 8px 10px;
+      text-align: left;
     }
     @container (max-width: 360px) {
+      .board {
+        --cols: 34px 1fr 40px 46px;
+      }
       .board.sets {
-        grid-template-columns: 32px 1fr 36px 36px 44px;
+        --cols: 34px 1fr 36px 36px 46px;
+      }
+      .row {
         column-gap: 6px;
       }
-      .board.legs {
-        grid-template-columns: 32px 1fr 44px 44px;
-      }
       .avatar {
-        width: 32px;
-        height: 32px;
+        width: 34px;
+        height: 34px;
       }
-      .num.big {
-        font-size: 1.3em;
+      .num.big span {
+        min-width: 32px;
+        height: 32px;
+        font-size: 1.2em;
       }
       .list li {
         flex-wrap: wrap;

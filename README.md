@@ -5,6 +5,10 @@
 
 *[Version française](README.fr.md)*
 
+[![Open in the Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=aubierr&repository=ha-darts&category=integration)
+[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=aubierr&repository=ha-darts&category=integration)
+[![Add integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=pdc_darts)
+
 Follow professional darts (PDC) live in Home Assistant: live scores in sets and
 legs, points remaining, last visits, statistics, today's schedule and results,
 events for your automations, a dedicated Lovelace card and AWTRIX NG examples.
@@ -42,6 +46,8 @@ events for your automations, a dedicated Lovelace card and AWTRIX NG examples.
 Requires Home Assistant **2026.10** or newer.
 
 ### HACS (recommended)
+
+One click: the *Open in HACS* button above, then *Add integration*. Or by hand:
 
 1. HACS → ⋮ → *Custom repositories* → add `https://github.com/aubierr/ha-darts`,
    type **Integration**.

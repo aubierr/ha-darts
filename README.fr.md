@@ -2,6 +2,10 @@
 
 *[English version](README.md)*
 
+[![Ouvrir dans le Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=aubierr&repository=ha-darts&category=integration)
+[![Ouvrir dans HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=aubierr&repository=ha-darts&category=integration)
+[![Ajouter l'intégration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=pdc_darts)
+
 Suivez les fléchettes professionnelles (PDC) en direct dans Home Assistant :
 scores en sets et en legs, points restants, dernières volées, statistiques,
 programme et résultats du jour, événements pour vos automatisations, carte
@@ -29,6 +33,8 @@ Lovelace dédiée et exemples AWTRIX NG.
 Nécessite Home Assistant **2026.10** ou plus récent.
 
 ### HACS (recommandé)
+
+En un clic : le bouton *Ouvrir dans HACS* ci-dessus, puis *Ajouter l'intégration*. Ou à la main :
 
 1. HACS → ⋮ → *Dépôts personnalisés* → ajouter `https://github.com/aubierr/ha-darts`,
    type **Intégration**.

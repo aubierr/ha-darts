@@ -1,16 +1,27 @@
 name: Release
 
 on:
-  release:
-    types: [published]
+  push:
+    tags: ["v*"]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  validate:
+    name: Validate
+    uses: ./.github/workflows/validate.yml
+
   release:
-    name: Build and attach pdc_darts.zip
+    name: Build and publish the release
+    needs: [ci, validate]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -26,15 +37,32 @@ jobs:
           CONST=$(grep -oP 'VERSION: Final = "\K[^"]+' custom_components/pdc_darts/const.py)
           echo "tag=$TAG manifest=$MANIFEST card=$CARD const=$CONST"
           test "$TAG" = "$MANIFEST" && test "$TAG" = "$CARD" && test "$TAG" = "$CONST"
+      - name: Extract the release notes from the changelog
+        run: |
+          awk -v heading="## [${GITHUB_REF_NAME#v}]" '
+            index($0, heading) == 1 { found = 1; next }
+            found && /^## \[/ { exit }
+            found && (NF || started) { started = 1; print }
+          ' CHANGELOG.md > notes.md
+          cat notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "::error::No CHANGELOG.md entry for $GITHUB_REF_NAME"
+            exit 1
+          fi
       - name: Build card
         working-directory: lovelace-card
         run: npm ci && npm run build
       - name: Zip integration
         working-directory: custom_components/pdc_darts
         run: zip -r "$GITHUB_WORKSPACE/pdc_darts.zip" . -x "__pycache__/*"
-      - name: Upload assets
+      - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp lovelace-card/dist/pdc-darts-card.js .
-          gh release upload "$GITHUB_REF_NAME" pdc_darts.zip pdc-darts-card.js --clobber
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" pdc_darts.zip pdc-darts-card.js --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" pdc_darts.zip pdc-darts-card.js \
+              --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
+          fi

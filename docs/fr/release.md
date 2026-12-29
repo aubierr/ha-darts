@@ -44,9 +44,17 @@
    ```
 
 3. Déplacer les entrées `[Unreleased]` du `CHANGELOG.md` sous la nouvelle version.
-4. Commiter, pousser, puis créer une release GitHub avec le tag `vX.Y.Z`.
-   Sa publication lance `release.yml`, qui compile la carte et joint
+4. Commiter, pousser, puis pousser le tag :
+
+   ```powershell
+   git tag vX.Y.Z
+   git push origin vX.Y.Z
+   ```
+
+   Le tag lance `release.yml`, qui exécute les vérifications CI et Validate,
+   puis publie la release GitHub avec les notes du `CHANGELOG.md`,
    `pdc_darts.zip` (utilisé par HACS, `zip_release`) et `pdc-darts-card.js`.
+   Ne pas créer la release à la main.
 
 Les utilisateurs HACS se voient proposer la mise à jour ; en installation
 manuelle, remplacer le dossier `custom_components/pdc_darts` par le contenu

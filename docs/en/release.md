@@ -44,10 +44,17 @@
    ```
 
 3. Move the `[Unreleased]` entries of `CHANGELOG.md` under the new version.
-4. Commit, push, then create a GitHub release with tag `vX.Y.Z`
-   (Releases → *Draft a new release*). Publishing it runs `release.yml`,
-   which builds the card and attaches `pdc_darts.zip` (used by HACS,
-   `zip_release`) and `pdc-darts-card.js`.
+4. Commit, push, then push the tag:
+
+   ```powershell
+   git tag vX.Y.Z
+   git push origin vX.Y.Z
+   ```
+
+   The tag runs `release.yml`, which runs the CI and Validate checks, then
+   publishes the GitHub release with the notes from `CHANGELOG.md`,
+   `pdc_darts.zip` (used by HACS, `zip_release`) and `pdc-darts-card.js`.
+   Do not create the release by hand.
 
 HACS users are offered the update automatically; manual users replace the
 `custom_components/pdc_darts` folder with the content of the new zip and

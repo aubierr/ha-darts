@@ -52,7 +52,13 @@ events for your automations, a dedicated Lovelace card and AWTRIX NG examples.
 
 Requires Home Assistant **2026.10** or newer.
 
-### HACS (recommended)
+<!-- ha-marketplace:exclude-start -->
+### Marketplace (Home Assistant 2026.11 or newer)
+
+Click the *Open in the Marketplace* button above, install **PDC Darts Live**,
+restart Home Assistant, then *Add integration*.
+
+### HACS (older versions)
 
 One click: the *Open in HACS* button above, then *Add integration*. Or by hand:
 
@@ -69,6 +75,8 @@ One click: the *Open in HACS* button above, then *Add integration*. Or by hand:
 2. Extract it to `<config>/custom_components/pdc_darts/` so that
    `<config>/custom_components/pdc_darts/manifest.json` exists.
 3. Restart Home Assistant and add the integration from the UI.
+
+<!-- ha-marketplace:exclude-end -->
 
 The Lovelace card is bundled: the integration serves and loads it
 automatically, nothing else to install.

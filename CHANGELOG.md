@@ -6,6 +6,15 @@ All notable changes are documented here. The project follows
 
 ## [Unreleased]
 
+### Changed
+- Live interval defaults to 3 s (was 5 s) and the minimum allowed interval is
+  now 3 s (was 5 s). Existing entries keep their saved intervals: lower them
+  in the integration options.
+
+### Fixed
+- The options help showed outdated defaults for the live and imminent
+  intervals.
+
 ## [0.4.0] - 2026-12-19
 
 ### Added

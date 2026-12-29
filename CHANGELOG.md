@@ -6,6 +6,12 @@ All notable changes are documented here. The project follows
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-29
+
+### Added
+- Manifest: `connectivity`, used by the Marketplace filters.
+- READMEs: installation from the Home Assistant Marketplace.
+
 ### Changed
 - Live interval defaults to 3 s (was 5 s) and the minimum allowed interval is
   now 3 s (was 5 s). Existing entries keep their saved intervals: lower them
